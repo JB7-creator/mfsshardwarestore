@@ -482,7 +482,7 @@ input,select,textarea,button{font-family:var(--font)}
 <!-- HERO -->
 <div class="ps-hero">
   <div class="ps-hero-inner">
-    <h1>🎨 MFS <span>Paint Studio</span></h1>
+    <h1>MFS <span>Paint Studio</span></h1>
     <p>Kenya's most advanced paint configurator. Choose your product, pick your colour, get an instant quote — then order via WhatsApp in seconds.</p>
     <div class="ps-hero-badges">
       <span class="ps-hero-badge"><i class="fa fa-palette"></i> Duracoat · Covermatt · Basco</span>
@@ -510,14 +510,14 @@ input,select,textarea,button{font-family:var(--font)}
       <div class="ps-panel-sub">Select the paint brand you want. MFS stocks both Duracoat and Covermatt (Basco).</div>
       <div class="ps-brand-grid">
         <div class="ps-brand-card" data-brand="Duracoat" onclick="PS.selectBrand(this)">
-          <div class="ps-brand-logo">🟠</div>
+          <div class="ps-brand-logo" style="color:#ff6600;font-weight:900;font-size:20px">DC</div>
           <div class="ps-brand-name">Duracoat</div>
           <div class="ps-brand-sub">by Basco Products (K) Ltd<br>Premium range · 200+ mixed shades</div>
           <div class="ps-brand-tags"><span class="ps-btag premium">Premium</span><span class="ps-btag">Most Popular</span></div>
           <div class="ps-brand-check"><i class="fa fa-check"></i></div>
         </div>
         <div class="ps-brand-card" data-brand="Covermatt" onclick="PS.selectBrand(this)">
-          <div class="ps-brand-logo">🔵</div>
+          <div class="ps-brand-logo" style="color:#2563eb;font-weight:900;font-size:20px">CM</div>
           <div class="ps-brand-name">Covermatt</div>
           <div class="ps-brand-sub">by Basco Products (K) Ltd<br>Economy &amp; trade grade range</div>
           <div class="ps-brand-tags"><span class="ps-btag economy">Economy</span><span class="ps-btag">Budget Friendly</span></div>
@@ -601,7 +601,7 @@ input,select,textarea,button{font-family:var(--font)}
       <div class="ps-panel-sub">Browse 200+ Duracoat shade names. Search or filter by colour family.</div>
       <div class="ps-info-box"><i class="fa fa-info-circle"></i> Colours are mixed on-site using Basco's Automated Colour Tinting (ACT) machine. Dark shades may attract a small premium. Screen colours are approximate — request a physical shade card from MFS for accuracy.</div>
       <div class="ps-colour-search">
-        <input type="text" id="colourSearch" placeholder="🔍  Search shade name, e.g. 'ivory', 'sky'..." oninput="PS.filterColours()">
+        <input type="text" id="colourSearch" placeholder="Search shade name, e.g. 'ivory', 'sky'..." oninput="PS.filterColours()">
       </div>
       <div class="ps-colour-families" id="colourFamilies">
         <!-- filled by JS -->
@@ -615,12 +615,12 @@ input,select,textarea,button{font-family:var(--font)}
         <div class="ps-mixer-title"><i class="fa fa-blender"></i> Colour Mixer <span style="font-size:11px;font-weight:500;color:#aaa;margin-left:4px">(optional — blend two shades together)</span></div>
         <div class="ps-mixer-row">
           <div class="ps-mixer-slot" id="mixSlot1" onclick="PS.mixer.pickSlot(1)">
-            <span style="font-size:22px">🎨</span>
+            <i class="fa fa-fill-drip" style="font-size:18px;color:#888"></i>
             <span style="font-size:11px;color:#aaa">Click to set Colour A</span>
           </div>
           <div class="ps-mixer-plus">+</div>
           <div class="ps-mixer-slot" id="mixSlot2" onclick="PS.mixer.pickSlot(2)">
-            <span style="font-size:22px">🎨</span>
+            <i class="fa fa-fill-drip" style="font-size:18px;color:#888"></i>
             <span style="font-size:11px;color:#aaa">Click to set Colour B</span>
           </div>
         </div>
@@ -696,7 +696,7 @@ input,select,textarea,button{font-family:var(--font)}
           <div class="ps-calc-stat"><div class="val" id="calcLitres">—</div><div class="lbl">Litres needed</div></div>
           <div class="ps-calc-stat"><div class="val" id="calcTins">—</div><div class="lbl">Tins needed</div></div>
         </div>
-        <div class="ps-calc-note">📌 10% wastage included. Spread rate: ~12 m²/litre (smooth walls). Rough surfaces use more.</div>
+        <div class="ps-calc-note">10% wastage included. Spread rate: ~12 m²/litre (smooth walls). Rough surfaces use more.</div>
       </div>
 
       <!-- QUANTITY -->
@@ -742,8 +742,28 @@ input,select,textarea,button{font-family:var(--font)}
 
   </div><!-- /ps-left -->
 
-  <!-- RIGHT SIDEBAR — ORDER SUMMARY -->
+  <!-- RIGHT SIDEBAR — LIVE HD SIMULATOR & ORDER SUMMARY -->
   <div class="ps-summary" id="summaryCard">
+    <!-- REAL-TIME HD PAINT SIMULATOR -->
+    <div id="psSimBox" style="margin-bottom:16px;border-bottom:1px solid #eee;padding-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:12px;font-weight:800;color:#111;text-transform:uppercase;letter-spacing:.5px">Live HD Preview</span>
+        <div style="display:flex;gap:4px">
+          <button type="button" class="ps-sim-tab active" data-scene="living" onclick="PS.sim.setScene('living',this)" style="font-size:10px;padding:3px 7px;border-radius:4px;border:1px solid #ddd;background:#ff6600;color:#fff;font-weight:700;cursor:pointer">Room</button>
+          <button type="button" class="ps-sim-tab" data-scene="exterior" onclick="PS.sim.setScene('exterior',this)" style="font-size:10px;padding:3px 7px;border-radius:4px;border:1px solid #ddd;background:#fff;color:#444;font-weight:600;cursor:pointer">House</button>
+          <button type="button" class="ps-sim-tab" data-scene="accent" onclick="PS.sim.setScene('accent',this)" style="font-size:10px;padding:3px 7px;border-radius:4px;border:1px solid #ddd;background:#fff;color:#444;font-weight:600;cursor:pointer">Accent</button>
+        </div>
+      </div>
+      <div style="position:relative;border-radius:10px;overflow:hidden;background:#f3f4f6;border:1px solid #e5e7eb">
+        <canvas id="psSimCanvas" width="720" height="440" style="width:100%;height:auto;display:block"></canvas>
+        <button type="button" onmousedown="PS.sim.compare(true)" onmouseup="PS.sim.compare(false)" onmouseleave="PS.sim.compare(false)" ontouchstart="PS.sim.compare(true)" ontouchend="PS.sim.compare(false)" style="position:absolute;bottom:8px;right:8px;background:rgba(17,17,17,.75);color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:600;cursor:pointer">Hold: Original</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:11px;color:#555">
+        <span id="psSimLabel" style="font-weight:700;color:#111">Select a shade to preview</span>
+        <span id="psSimSheen" style="background:#f3f4f6;padding:2px 7px;border-radius:10px;font-weight:600">Matt</span>
+      </div>
+    </div>
+
     <div class="ps-summary-title"><i class="fa fa-clipboard-list"></i> Your Selection</div>
     <div class="ps-summary-steps" id="summarySteps">
       <div class="ps-summary-empty">
@@ -1211,8 +1231,8 @@ const PS = {
     if (!PS.state.finish) return;
     const p = PS.state.finish.prices;
     document.getElementById('sizeGrid').innerHTML = [
-      {vol:1, label:'1 Litre', icon:'🥫', desc:'Small touch-ups'},
-      {vol:4, label:'4 Litres', icon:'🪣', desc:'1–2 rooms'},
+      {vol:1, label:'1 Litre', icon:'<i class="fa fa-paint-roller" style="color:#ff6600"></i>', desc:'Small touch-ups'},
+      {vol:4, label:'4 Litres', icon:'<i class="fa fa-fill-drip" style="color:#ff6600"></i>', desc:'1–2 rooms'},
       {vol:20, label:'20 Litres', icon:'🛢️', desc:'Whole house'},
     ].map(s => `
       <div class="ps-size-card${PS.state.size===s.vol?' selected':''}" onclick="PS.selectSize(${s.vol})">
@@ -1286,16 +1306,15 @@ const PS = {
     if (hasPrimerE) rows.push({lbl:'+ Primer', val:'Emulsion UndCoat 4L'});
     if (hasPrimerU) rows.push({lbl:'+ Primer', val:'Universal UndCoat 4L'});
 
-    const card = document.getElementById('summaryCard');
+    const stepsBox = document.getElementById('summarySteps');
+    if (!stepsBox) return;
     if (!rows.length) {
-      card.innerHTML = `
-        <div class="ps-summary-title"><i class="fa fa-clipboard-list"></i> Your Selection</div>
-        <div class="ps-summary-empty"><i class="fa fa-paint-brush"></i><span>Start building your paint order on the left</span></div>`;
+      stepsBox.innerHTML = `<div class="ps-summary-empty"><i class="fa fa-paint-brush"></i><span>Start building your paint order on the left</span></div>`;
+      if (PS.sim) PS.sim.render();
       return;
     }
 
-    card.innerHTML = `
-      <div class="ps-summary-title"><i class="fa fa-clipboard-list"></i> Your Selection</div>
+    stepsBox.innerHTML = `
       ${rows.map(r => `
         <div class="ps-summary-row">
           <span class="lbl">${r.lbl}</span>
@@ -1314,6 +1333,7 @@ const PS = {
         <button class="ps-btn-whatsapp" onclick="PS.whatsappOrder()"><i class="fab fa-whatsapp"></i> Order via WhatsApp</button>
       </div>` : `
       <div style="text-align:center;color:#aaa;font-size:12px;padding:10px 0">Complete all steps to see price</div>`}`;
+    if (PS.sim) PS.sim.render();
   },
 
   // ── REVIEW PAGE ────────────────────────────────────────
@@ -1392,7 +1412,7 @@ const PS = {
     cart.push(item);
     saveCart(cart);
     updateCartCount();
-    showToast('Added to cart! 🛒','success');
+    showToast('Added to cart','success');
   },
 
   // ── WHATSAPP ORDER ─────────────────────────────────────
@@ -1656,6 +1676,245 @@ PS.whatsappOrder = function() {
   ].filter(l => l !== null && l !== undefined && l !== false).join('\n');
   const url = 'https://wa.me/254716356483?text=' + encodeURIComponent(lines);
   window.open(url, '_blank');
+};
+
+// ── REAL-TIME HD PAINT SIMULATOR ENGINE ────────────────────
+PS.sim = {
+  scene: 'living',
+  showOriginal: false,
+  rafId: null,
+
+  setScene(scene, btn) {
+    this.scene = scene;
+    document.querySelectorAll('.ps-sim-tab').forEach(b => {
+      b.style.background = '#fff';
+      b.style.color = '#444';
+      b.classList.remove('active');
+    });
+    if (btn) {
+      btn.style.background = '#ff6600';
+      btn.style.color = '#fff';
+      btn.classList.add('active');
+    }
+    this.render();
+  },
+
+  compare(orig) {
+    this.showOriginal = !!orig;
+    this.render();
+  },
+
+  shadeHex(hex, amt) {
+    let c = (hex || '#e5e7eb').replace('#', '');
+    if (c.length === 3) c = c.split('').map(x => x + x).join('');
+    const num = parseInt(c, 16);
+    const r = Math.max(0, Math.min(255, ((num >> 16) & 255) + amt));
+    const g = Math.max(0, Math.min(255, ((num >> 8) & 255) + amt));
+    const b = Math.max(0, Math.min(255, (num & 255) + amt));
+    return `rgb(${r},${g},${b})`;
+  },
+
+  render() {
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.rafId = requestAnimationFrame(() => this._draw());
+  },
+
+  _draw() {
+    const canvas = document.getElementById('psSimCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const col = PS.state.colour;
+    const hex = this.showOriginal ? '#f3f2ee' : (col?.hex || '#ece9e2');
+    const gloss = (PS.state.finish?.gloss || 'matt').toLowerCase();
+
+    const lbl = document.getElementById('psSimLabel');
+    const sheenEl = document.getElementById('psSimSheen');
+    if (lbl) lbl.textContent = this.showOriginal ? 'Original Unpainted Wall' : (col ? `${col.name} (${col.code})` : 'Neutral Base (Select a shade)');
+    if (sheenEl) sheenEl.textContent = PS.state.finish?.gloss ? PS.state.finish.gloss.toUpperCase() : 'MATT';
+
+    ctx.clearRect(0, 0, W, H);
+
+    if (this.scene === 'exterior') {
+      this._drawExterior(ctx, W, H, hex, gloss);
+    } else if (this.scene === 'accent') {
+      this._drawLivingRoom(ctx, W, H, hex, gloss, true);
+    } else {
+      this._drawLivingRoom(ctx, W, H, hex, gloss, false);
+    }
+  },
+
+  _drawLivingRoom(ctx, W, H, hex, gloss, accentOnly) {
+    const backHex = hex;
+    const sideHex = accentOnly ? '#f2f0eb' : this.shadeHex(hex, -18);
+
+    // Ceiling
+    const ceilGrad = ctx.createLinearGradient(0, 0, 0, 75);
+    ceilGrad.addColorStop(0, '#f8fafc');
+    ceilGrad.addColorStop(1, '#e5e7eb');
+    ctx.fillStyle = ceilGrad;
+    ctx.fillRect(0, 0, W, 75);
+
+    // Back wall
+    ctx.fillStyle = backHex;
+    ctx.fillRect(90, 58, W - 180, H - 158);
+
+    // Left perspective wall
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(90, 58); ctx.lineTo(90, H - 100); ctx.lineTo(0, H - 40);
+    ctx.closePath();
+    ctx.fillStyle = sideHex;
+    ctx.fill();
+
+    // Right perspective wall
+    ctx.beginPath();
+    ctx.moveTo(W, 0); ctx.lineTo(W - 90, 58); ctx.lineTo(W - 90, H - 100); ctx.lineTo(W, H - 40);
+    ctx.closePath();
+    ctx.fillStyle = this.shadeHex(sideHex, -10);
+    ctx.fill();
+
+    // Ambient room shadow & sunlight gradient
+    const amb = ctx.createRadialGradient(W * 0.25, H * 0.35, 30, W * 0.5, H * 0.5, W * 0.7);
+    amb.addColorStop(0, 'rgba(255,255,255,0.22)');
+    amb.addColorStop(1, 'rgba(0,0,0,0.20)');
+    ctx.fillStyle = amb;
+    ctx.fillRect(0, 58, W, H - 158);
+
+    // Specular sheen for silk/gloss finishes
+    if (gloss.includes('silk') || gloss.includes('gloss')) {
+      const sp = ctx.createLinearGradient(110, 60, 420, 260);
+      sp.addColorStop(0, gloss.includes('gloss') ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.12)');
+      sp.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sp;
+      ctx.fillRect(90, 58, W - 180, H - 158);
+    }
+
+    // Ceiling cornice
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(90, 54, W - 180, 6);
+
+    // Window on left wall with daylight
+    ctx.fillStyle = '#d1d5db';
+    ctx.beginPath();
+    ctx.moveTo(18, 90); ctx.lineTo(68, 108); ctx.lineTo(68, 250); ctx.lineTo(18, 268);
+    ctx.closePath();
+    ctx.fill();
+    const sky = ctx.createLinearGradient(18, 90, 68, 268);
+    sky.addColorStop(0, '#bae6fd');
+    sky.addColorStop(1, '#f0f9ff');
+    ctx.fillStyle = sky;
+    ctx.beginPath();
+    ctx.moveTo(23, 96); ctx.lineTo(63, 112); ctx.lineTo(63, 245); ctx.lineTo(23, 261);
+    ctx.closePath();
+    ctx.fill();
+
+    // Baseboard / Skirting
+    ctx.fillStyle = '#f9fafb';
+    ctx.fillRect(90, H - 110, W - 180, 12);
+
+    // Wooden Floor
+    const floorGrad = ctx.createLinearGradient(0, H - 100, 0, H);
+    floorGrad.addColorStop(0, '#a17a52');
+    floorGrad.addColorStop(1, '#715132');
+    ctx.fillStyle = floorGrad;
+    ctx.beginPath();
+    ctx.moveTo(90, H - 100); ctx.lineTo(W - 90, H - 100); ctx.lineTo(W, H - 40); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.lineTo(0, H - 40);
+    ctx.closePath();
+    ctx.fill();
+
+    // Framed wall art
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(W / 2 - 74, 116, 152, 104);
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(W / 2 - 78, 112, 152, 104);
+    ctx.fillStyle = '#f9fafb';
+    ctx.fillRect(W / 2 - 70, 120, 136, 88);
+    ctx.fillStyle = '#e5e7eb';
+    ctx.fillRect(W / 2 - 58, 132, 112, 64);
+
+    // Modern Sofa silhouette
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(W / 2, H - 62, 195, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#374151';
+    ctx.fillRect(W / 2 - 175, H - 148, 350, 74);
+    ctx.fillStyle = '#4b5563';
+    ctx.fillRect(W / 2 - 165, H - 112, 330, 38);
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(W / 2 - 185, H - 128, 22, 56);
+    ctx.fillRect(W / 2 + 163, H - 128, 22, 56);
+  },
+
+  _drawExterior(ctx, W, H, hex, gloss) {
+    // Sky
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.68);
+    sky.addColorStop(0, '#7dd3fc');
+    sky.addColorStop(1, '#e0f2fe');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H * 0.68);
+
+    // Lawn / Driveway
+    const lawn = ctx.createLinearGradient(0, H * 0.68, 0, H);
+    lawn.addColorStop(0, '#4d7c0f');
+    lawn.addColorStop(1, '#365314');
+    ctx.fillStyle = lawn;
+    ctx.fillRect(0, H * 0.68, W, H * 0.32);
+
+    // House main facade (painted)
+    ctx.fillStyle = hex;
+    ctx.fillRect(130, 175, 460, 175);
+
+    // Side shadow on right wing
+    ctx.fillStyle = this.shadeHex(hex, -22);
+    ctx.fillRect(430, 175, 160, 175);
+
+    // Sunlight gradient on facade
+    const sun = ctx.createLinearGradient(130, 175, 590, 350);
+    sun.addColorStop(0, 'rgba(255,255,255,0.22)');
+    sun.addColorStop(1, 'rgba(0,0,0,0.16)');
+    ctx.fillStyle = sun;
+    ctx.fillRect(130, 175, 460, 175);
+
+    if (gloss.includes('gloss') || gloss.includes('silk')) {
+      ctx.fillStyle = 'rgba(255,255,255,0.10)';
+      ctx.fillRect(130, 175, 280, 175);
+    }
+
+    // Pitched Mabati Roof
+    ctx.beginPath();
+    ctx.moveTo(105, 180);
+    ctx.lineTo(360, 72);
+    ctx.lineTo(615, 180);
+    ctx.closePath();
+    ctx.fillStyle = '#7f1d1d';
+    ctx.fill();
+    ctx.strokeStyle = '#450a0a';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Stone Plinth
+    ctx.fillStyle = '#57534e';
+    ctx.fillRect(130, 326, 460, 24);
+
+    // Windows & Door
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(175, 220, 82, 66);
+    ctx.fillRect(470, 220, 82, 66);
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillRect(181, 226, 33, 54);
+    ctx.fillRect(218, 226, 33, 54);
+    ctx.fillRect(476, 226, 33, 54);
+    ctx.fillRect(513, 226, 33, 54);
+
+    // Front Door
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(325, 228, 70, 122);
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(384, 290, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
 };
 
 // ── INIT ───────────────────────────────────────────────────
