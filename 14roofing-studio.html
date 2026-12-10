@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roofing Studio — MFS Hardware Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/01css/style.css">
+  <style>
+    .rs-hero { background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; padding: 24px 20px; }
+    .rs-hero-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .rs-hero h1 { font-size: 24px; font-weight: 800; }
+    .rs-hero h1 span { color: var(--brand); }
+    .rs-hero p { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+    .rs-wrap { max-width: 1280px; margin: 18px auto 40px; padding: 0 20px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
+    .rs-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+    .rs-title { font-size: 15px; font-weight: 800; color: var(--dark); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .rs-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .rs-opt {
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 11px; cursor: pointer;
+      transition: all .18s; background: #fafafa; text-align: left;
+    }
+    .rs-opt.active { border-color: var(--brand); background: var(--brand-light); }
+    .rs-opt-name { font-size: 13px; font-weight: 700; color: var(--dark); }
+    .rs-opt-sub { font-size: 11px; color: var(--gray); margin-top: 2px; }
+    .rs-colors { display: flex; gap: 10px; flex-wrap: wrap; }
+    .rs-color-btn {
+      display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 20px;
+      border: 1.5px solid var(--border); background: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .rs-color-btn.active { border-color: var(--brand); background: var(--brand-light); }
+    .rs-dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); }
+    .rs-field label { display: block; font-size: 12px; font-weight: 700; color: var(--dark); margin-bottom: 4px; }
+    .rs-input { width: 100%; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; font-family: var(--font); }
+    .rs-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .rs-stat { background: #f8f9fb; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+    .rs-stat .v { font-size: 17px; font-weight: 800; color: var(--brand); }
+    .rs-stat .l { font-size: 11px; color: var(--gray); margin-top: 2px; }
+    .rs-sticky { position: sticky; top: 82px; }
+    .rs-canvas-wrap { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    #roofCanvas { width: 100%; height: auto; display: block; }
+    .rs-total-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); margin-top: 12px; }
+    .rs-total-val { font-size: 20px; font-weight: 800; color: var(--brand); }
+    .rs-btn-primary { width: 100%; padding: 12px; background: var(--brand); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; }
+    .rs-btn-wa { width: 100%; padding: 11px; background: #25D366; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    @media (max-width: 900px) {
+      .rs-wrap { grid-template-columns: 1fr; }
+      .rs-sticky { position: static; order: -1; }
+      .rs-grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="main-header">
+  <div class="header-main">
+    <a href="01index.html" class="logo-wrap">
+      <span class="logo-name">MFS Hardware</span>
+      <span class="logo-motto">Feel My Style</span>
+    </a>
+    <div class="search-bar">
+      <input type="text" id="globalSearch" placeholder="Search mabati, ridge caps, nails..." onkeydown="if(event.key==='Enter') performSearch()">
+      <button onclick="performSearch()"><i class="fa fa-search"></i></button>
+    </div>
+    <div class="header-icons">
+      <a href="08account.html" class="icon-btn"><i class="fa fa-user-circle"></i><span>Account</span></a>
+      <a href="09wishlist.html" class="icon-btn"><i class="fa fa-heart"></i><span>Wishlist</span></a>
+      <a href="04cart.html" class="icon-btn cart-wrap">
+        <i class="fa fa-shopping-cart"></i><span>Cart</span>
+        <span class="cart-badge" id="cart-count">0</span>
+      </a>
+      <a href="https://wa.me/254716356483" target="_blank" class="wa-btn"><i class="fab fa-whatsapp"></i><span>WhatsApp</span></a>
+    </div>
+  </div>
+  <nav class="cat-nav">
+    <div class="cat-nav-inner">
+      <a href="02products.html?category=Roofing" class="cat-link"><i class="fa fa-home"></i><span>All Roofing</span></a>
+      <a href="11paint-studio.html" class="cat-link"><i class="fa fa-paint-roller"></i><span>Paint Studio</span></a>
+      <a href="13tile-studio.html" class="cat-link"><i class="fa fa-th-large"></i><span>Tile Studio</span></a>
+      <a href="14roofing-studio.html" class="cat-link"><i class="fa fa-layer-group"></i><span>Roofing Studio</span></a>
+      <a href="02products.html" class="cat-link"><i class="fa fa-store"></i><span>Shop All</span></a>
+    </div>
+  </nav>
+</header>
+
+<section class="rs-hero">
+  <div class="rs-hero-inner">
+    <div>
+      <h1>MFS <span>Roofing Studio</span></h1>
+      <p>Visualize Maisha &amp; Dumuzas mabati profiles in real-time HD and calculate exact sheets, ridge caps &amp; roofing nails.</p>
+    </div>
+    <a href="02products.html?category=Roofing" class="wa-btn" style="background:var(--brand)">Browse Roofing Stock</a>
+  </div>
+</section>
+
+<div class="rs-wrap">
+  <div>
+    <!-- STEP 1: PROFILE & GAUGE -->
+    <div class="rs-card">
+      <div class="rs-title"><i class="fa fa-layer-group"></i> 1. Mabati Profile &amp; Gauge</div>
+      <div class="rs-grid-3" id="roofProfileGrid"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" id="roofGaugePills"></div>
+    </div>
+
+    <!-- STEP 2: COLOUR -->
+    <div class="rs-card">
+      <div class="rs-title"><i class="fa fa-palette"></i> 2. Choose Sheet Colour</div>
+      <div class="rs-colors" id="roofColorPills"></div>
+    </div>
+
+    <!-- STEP 3: DIMENSIONS -->
+    <div class="rs-card">
+      <div class="rs-title"><i class="fa fa-ruler-combined"></i> 3. House Dimensions &amp; Sheet Calculator</div>
+      <div class="rs-grid-3">
+        <div class="rs-field">
+          <label for="roofLen">House Length (m)</label>
+          <input type="number" id="roofLen" class="rs-input" value="10" min="2" step="0.5" oninput="RS.calc()">
+        </div>
+        <div class="rs-field">
+          <label for="roofWid">House Width (m)</label>
+          <input type="number" id="roofWid" class="rs-input" value="8" min="2" step="0.5" oninput="RS.calc()">
+        </div>
+        <div class="rs-field">
+          <label for="roofPitch">Roof Pitch</label>
+          <select id="roofPitch" class="rs-input" onchange="RS.calc()">
+            <option value="1.08">Low (15°)</option>
+            <option value="1.15" selected>Standard (22°)</option>
+            <option value="1.25">Steep (30°)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rs-grid-3" style="margin-top:10px">
+        <div class="rs-field">
+          <label for="sheetLen">Sheet Length</label>
+          <select id="sheetLen" class="rs-input" onchange="RS.calc()">
+            <option value="2.0">2.0 m</option>
+            <option value="2.5">2.5 m</option>
+            <option value="3.0" selected>3.0 m</option>
+          </select>
+        </div>
+        <div class="rs-field">
+          <label for="roofStyle">Roof Style</label>
+          <select id="roofStyle" class="rs-input" onchange="RS.calc()">
+            <option value="gable" selected>Gable Roof</option>
+            <option value="mono">Mono-Pitch</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rs-stats">
+        <div class="ts-stat rs-stat"><div class="v" id="rsSheets">38</div><div class="l">Sheets Needed</div></div>
+        <div class="ts-stat rs-stat"><div class="v" id="rsRidges">6</div><div class="l">Ridge Caps (2m)</div></div>
+        <div class="ts-stat rs-stat"><div class="v" id="rsNails">5 kg</div><div class="l">Roofing Nails</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT STICKY: HD SIMULATOR & QUOTE -->
+  <div class="rs-sticky">
+    <div class="rs-card">
+      <div class="rs-title"><i class="fa fa-eye"></i> Live HD Roof Preview</div>
+      <div class="rs-canvas-wrap">
+        <canvas id="roofCanvas" width="760" height="480"></canvas>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--gray)">
+        <span id="rsSimDesc" style="font-weight:700;color:var(--dark)">Box Profile · 30G · Brick Red</span>
+        <span id="rsAreaTxt">92 m² roof</span>
+      </div>
+
+      <div class="rs-total-row">
+        <div>
+          <div style="font-size:12px;color:var(--gray)">Estimated Total</div>
+          <div style="font-size:11px;color:var(--gray)" id="rsBreakdown">38 sheets + ridge caps + nails</div>
+        </div>
+        <div class="rs-total-val" id="rsTotal">KES 0</div>
+      </div>
+
+      <button type="button" class="rs-btn-primary" onclick="RS.addToCart()"><i class="fa fa-shopping-cart"></i> Add Estimate to Cart</button>
+      <button type="button" class="rs-btn-wa" onclick="RS.whatsappOrder()"><i class="fab fa-whatsapp"></i> Order Quote on WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<nav class="mfs-bottom-nav" aria-label="Mobile Navigation">
+  <a href="01index.html" class="mfs-bn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a>
+  <a href="02products.html?category=Roofing" class="mfs-bn-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Roofing</span></a>
+  <a href="04cart.html" class="mfs-bn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span class="mfs-bn-badge" id="bn-cart-count">0</span><span>Cart</span></a>
+  <a href="08account.html" class="mfs-bn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Account</span></a>
+</nav>
+
+<script type="module" src="assets/02js/firebase.js"></script>
+<script src="assets/02js/core.js"></script>
+<script>
+const PROFILES = [
+  { id: 'box', name: 'Box Profile', sub: 'Modern clean ribs · 0.90m cover', coverWidth: 0.90, pricePerM: 490 },
+  { id: 'tile', name: 'Versatile Tile', sub: 'Premium tile look · 0.96m cover', coverWidth: 0.96, pricePerM: 680 },
+  { id: 'corrugated', name: 'Corrugated', sub: 'Classic wave · 0.78m cover', coverWidth: 0.78, pricePerM: 430 }
+];
+const GAUGES = [
+  { id: '30G', label: '30 Gauge (Standard)', mult: 1.0 },
+  { id: '28G', label: '28 Gauge (Heavy Duty)', mult: 1.18 }
+];
+const ROOF_COLORS = [
+  { id: 'red', name: 'Brick Red', hex: '#7f1d1d', hi: '#991b1b' },
+  { id: 'charcoal', name: 'Charcoal Grey', hex: '#374151', hi: '#4b5563' },
+  { id: 'green', name: 'Forest Green', hex: '#14532d', hi: '#166534' },
+  { id: 'blue', name: 'Sky Blue', hex: '#1e3a8a', hi: '#1d4ed8' },
+  { id: 'galv', name: 'Galvanized', hex: '#9ca3af', hi: '#d1d5db' }
+];
+
+const RS = {
+  state: {
+    profile: PROFILES[0],
+    gauge: GAUGES[0],
+    color: ROOF_COLORS[0],
+    sheets: 38,
+    ridges: 6,
+    nailsKg: 5,
+    sheetPrice: 1470,
+    total: 0
+  },
+
+  init() {
+    this.renderOptions();
+    this.calc();
+  },
+
+  renderOptions() {
+    document.getElementById('roofProfileGrid').innerHTML = PROFILES.map(p => `
+      <button type="button" class="rs-opt ${this.state.profile.id === p.id ? 'active' : ''}" onclick="RS.setProfile('${p.id}')">
+        <div class="rs-opt-name">${p.name}</div>
+        <div class="rs-opt-sub">${p.sub}</div>
+      </button>
+    `).join('');
+
+    document.getElementById('roofGaugePills').innerHTML = GAUGES.map(g => `
+      <button type="button" class="rs-color-btn ${this.state.gauge.id === g.id ? 'active' : ''}" onclick="RS.setGauge('${g.id}')">${g.label}</button>
+    `).join('');
+
+    document.getElementById('roofColorPills').innerHTML = ROOF_COLORS.map(c => `
+      <button type="button" class="rs-color-btn ${this.state.color.id === c.id ? 'active' : ''}" onclick="RS.setColor('${c.id}')">
+        <span class="rs-dot" style="background:${c.hex}"></span>${c.name}
+      </button>
+    `).join('');
+  },
+
+  setProfile(id) { this.state.profile = PROFILES.find(x => x.id === id); this.renderOptions(); this.calc(); },
+  setGauge(id) { this.state.gauge = GAUGES.find(x => x.id === id); this.renderOptions(); this.calc(); },
+  setColor(id) { this.state.color = ROOF_COLORS.find(x => x.id === id); this.renderOptions(); this.calc(); },
+
+  calc() {
+    const L = Math.max(2, parseFloat(document.getElementById('roofLen').value) || 10);
+    const W = Math.max(2, parseFloat(document.getElementById('roofWid').value) || 8);
+    const pitch = parseFloat(document.getElementById('roofPitch').value) || 1.15;
+    const sLen = parseFloat(document.getElementById('sheetLen').value) || 3.0;
+    const style = document.getElementById('roofStyle').value;
+
+    const roofArea = (L + 0.6) * (W + 0.6) * pitch;
+    const sheetArea = this.state.profile.coverWidth * (sLen - 0.15);
+    const sheets = Math.max(4, Math.ceil(roofArea / sheetArea));
+    const ridges = style === 'gable' ? Math.max(2, Math.ceil(L / 1.85)) : 0;
+    const nailsKg = Math.max(2, Math.ceil(sheets / 8));
+
+    const sheetPrice = Math.round(this.state.profile.pricePerM * sLen * this.state.gauge.mult);
+    const total = (sheets * sheetPrice) + (ridges * 650) + (nailsKg * 320);
+
+    this.state.sheets = sheets;
+    this.state.ridges = ridges;
+    this.state.nailsKg = nailsKg;
+    this.state.sheetPrice = sheetPrice;
+    this.state.total = total;
+
+    document.getElementById('rsSheets').textContent = sheets;
+    document.getElementById('rsRidges').textContent = ridges;
+    document.getElementById('rsNails').textContent = nailsKg + ' kg';
+    document.getElementById('rsSimDesc').textContent = `${this.state.profile.name} · ${this.state.gauge.id} · ${this.state.color.name}`;
+    document.getElementById('rsAreaTxt').textContent = `${roofArea.toFixed(0)} m² roof`;
+    document.getElementById('rsBreakdown').textContent = `${sheets} sheets (${sLen}m) + ${ridges} ridge caps + ${nailsKg}kg nails`;
+    document.getElementById('rsTotal').textContent = 'KES ' + total.toLocaleString();
+
+    this.draw(style);
+  },
+
+  draw(style) {
+    const c = document.getElementById('roofCanvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const col = this.state.color;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Sky
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.72);
+    sky.addColorStop(0, '#60a5fa');
+    sky.addColorStop(1, '#e0f2fe');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H * 0.72);
+
+    // Ground
+    ctx.fillStyle = '#4d7c0f';
+    ctx.fillRect(0, H * 0.72, W, H * 0.28);
+
+    // House walls
+    ctx.fillStyle = '#f3f0ea';
+    ctx.fillRect(140, 210, 480, 155);
+    ctx.fillStyle = '#e5e0d8';
+    ctx.fillRect(460, 210, 160, 155);
+
+    // Windows & Door
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(185, 250, 85, 65);
+    ctx.fillRect(495, 250, 85, 65);
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillRect(191, 256, 73, 53);
+    ctx.fillRect(501, 256, 73, 53);
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(345, 245, 70, 120);
+
+    // Roof Geometry
+    ctx.save();
+    ctx.beginPath();
+    if (style === 'mono') {
+      ctx.moveTo(115, 215);
+      ctx.lineTo(645, 130);
+      ctx.lineTo(645, 215);
+    } else {
+      ctx.moveTo(110, 215);
+      ctx.lineTo(380, 95);
+      ctx.lineTo(650, 215);
+    }
+    ctx.closePath();
+
+    const roofG = ctx.createLinearGradient(110, 95, 650, 215);
+    roofG.addColorStop(0, col.hi);
+    roofG.addColorStop(1, col.hex);
+    ctx.fillStyle = roofG;
+    ctx.fill();
+    ctx.clip();
+
+    // Draw sheet ribs
+    const step = this.state.profile.id === 'tile' ? 28 : 16;
+    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+    ctx.lineWidth = 2;
+    for (let x = 110; x <= 650; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 95);
+      ctx.lineTo(x, 220);
+      ctx.stroke();
+    }
+    if (this.state.profile.id === 'tile') {
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      for (let y = 115; y < 215; y += 26) {
+        ctx.beginPath();
+        ctx.moveTo(110, y);
+        ctx.lineTo(650, y);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Fascia border
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    if (style === 'mono') {
+      ctx.moveTo(115, 215); ctx.lineTo(645, 130);
+    } else {
+      ctx.moveTo(110, 215); ctx.lineTo(380, 95); ctx.lineTo(650, 215);
+    }
+    ctx.stroke();
+  },
+
+  addToCart() {
+    let cart = JSON.parse(localStorage.getItem('mfsCart') || '[]');
+    const sLen = document.getElementById('sheetLen').value;
+    const id = `ROOF-${this.state.profile.id}-${this.state.gauge.id}-${this.state.color.id}-${sLen}`;
+    cart = cart.filter(c => c.cartId !== id);
+    cart.push({
+      cartId: id,
+      id,
+      name: `${this.state.profile.name} Mabati (${this.state.gauge.id}, ${this.state.color.name}, ${sLen}m)`,
+      brand: 'MFS Roofing',
+      image: 'assets/03images/maishabrand.jpg',
+      price: this.state.sheetPrice,
+      discount: 0,
+      quantity: this.state.sheets,
+      stock: 500
+    });
+    saveCart(cart);
+    showToast('Roofing estimate added to cart');
+  },
+
+  whatsappOrder() {
+    const sLen = document.getElementById('sheetLen').value;
+    const msg = [
+      '*ROOFING ESTIMATE — MFS Roofing Studio*',
+      `Profile: ${this.state.profile.name} (${this.state.gauge.id})`,
+      `Colour: ${this.state.color.name} | Sheet Length: ${sLen}m`,
+      `Sheets Needed: ${this.state.sheets}`,
+      `Ridge Caps: ${this.state.ridges} | Roofing Nails: ${this.state.nailsKg}kg`,
+      `Estimated Total: KES ${this.state.total.toLocaleString()}`
+    ].join('\n');
+    window.open('https://wa.me/254716356483?text=' + encodeURIComponent(msg), '_blank');
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => RS.init());
+</script>
+</body>
+</html>

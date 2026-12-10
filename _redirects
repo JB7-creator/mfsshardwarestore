@@ -9,8 +9,10 @@
 /account             /08account.html       200
 /wishlist            /09wishlist.html      200
 /track               /10track-order.html   200
-/paint-studio        /11paint-studio.html  200
-/banners             /12admin-banners.html 200
+/paint-studio        /11paint-studio.html    200
+/tile-studio         /13tile-studio.html     200
+/roofing-studio      /14roofing-studio.html  200
+/banners             /12admin-banners.html   200
 /join                /subscribe.html       200
 /crm                 /crm.html             200
 /*                   /01index.html         404

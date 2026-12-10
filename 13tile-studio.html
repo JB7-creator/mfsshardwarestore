@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tile Studio — MFS Hardware Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/01css/style.css">
+  <style>
+    .ts-hero { background: linear-gradient(135deg, #111827, #1f2937); color: #fff; padding: 24px 20px; }
+    .ts-hero-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .ts-hero h1 { font-size: 24px; font-weight: 800; }
+    .ts-hero h1 span { color: var(--brand); }
+    .ts-hero p { font-size: 13px; color: #d1d5db; margin-top: 4px; }
+    .ts-wrap { max-width: 1280px; margin: 18px auto 40px; padding: 0 20px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
+    .ts-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+    .ts-title { font-size: 15px; font-weight: 800; color: var(--dark); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .ts-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .ts-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .ts-opt {
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer;
+      transition: all .18s; background: #fafafa; text-align: left;
+    }
+    .ts-opt.active { border-color: var(--brand); background: var(--brand-light); }
+    .ts-swatch { height: 34px; border-radius: 6px; margin-bottom: 7px; border: 1px solid rgba(0,0,0,.1); }
+    .ts-opt-name { font-size: 12px; font-weight: 700; color: var(--dark); }
+    .ts-opt-sub { font-size: 11px; color: var(--gray); margin-top: 2px; }
+    .ts-field label { display: block; font-size: 12px; font-weight: 700; color: var(--dark); margin-bottom: 4px; }
+    .ts-input { width: 100%; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; font-family: var(--font); }
+    .ts-input:focus { outline: none; border-color: var(--brand); }
+    .ts-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .ts-stat { background: #f8f9fb; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+    .ts-stat .v { font-size: 17px; font-weight: 800; color: var(--brand); }
+    .ts-stat .l { font-size: 11px; color: var(--gray); margin-top: 2px; }
+    .ts-sticky { position: sticky; top: 82px; }
+    .ts-canvas-wrap { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #f3f4f6; }
+    #tileCanvas { width: 100%; height: auto; display: block; }
+    .ts-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .ts-pill { padding: 6px 11px; border-radius: 20px; border: 1px solid var(--border); background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .ts-pill.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .ts-total-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); margin-top: 12px; }
+    .ts-total-val { font-size: 20px; font-weight: 800; color: var(--brand); }
+    .ts-actions { display: flex; flex-direction: column; gap: 8px; }
+    .ts-btn-primary { width: 100%; padding: 12px; background: var(--brand); color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .ts-btn-wa { width: 100%; padding: 11px; background: #25D366; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    @media (max-width: 900px) {
+      .ts-wrap { grid-template-columns: 1fr; }
+      .ts-sticky { position: static; order: -1; }
+      .ts-grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="main-header">
+  <div class="header-main">
+    <a href="01index.html" class="logo-wrap">
+      <span class="logo-name">MFS Hardware</span>
+      <span class="logo-motto">Feel My Style</span>
+    </a>
+    <div class="search-bar">
+      <input type="text" id="globalSearch" placeholder="Search tiles, adhesive, grout..." onkeydown="if(event.key==='Enter') performSearch()">
+      <button onclick="performSearch()"><i class="fa fa-search"></i></button>
+    </div>
+    <div class="header-icons">
+      <a href="08account.html" class="icon-btn"><i class="fa fa-user-circle"></i><span>Account</span></a>
+      <a href="09wishlist.html" class="icon-btn"><i class="fa fa-heart"></i><span>Wishlist</span></a>
+      <a href="04cart.html" class="icon-btn cart-wrap">
+        <i class="fa fa-shopping-cart"></i><span>Cart</span>
+        <span class="cart-badge" id="cart-count">0</span>
+      </a>
+      <a href="https://wa.me/254716356483" target="_blank" class="wa-btn"><i class="fab fa-whatsapp"></i><span>WhatsApp</span></a>
+    </div>
+  </div>
+  <nav class="cat-nav">
+    <div class="cat-nav-inner">
+      <a href="02products.html?category=Tiles" class="cat-link"><i class="fa fa-border-all"></i><span>All Tiles</span></a>
+      <a href="11paint-studio.html" class="cat-link"><i class="fa fa-paint-roller"></i><span>Paint Studio</span></a>
+      <a href="13tile-studio.html" class="cat-link"><i class="fa fa-th-large"></i><span>Tile Studio</span></a>
+      <a href="14roofing-studio.html" class="cat-link"><i class="fa fa-home"></i><span>Roofing Studio</span></a>
+      <a href="02products.html" class="cat-link"><i class="fa fa-store"></i><span>Shop All</span></a>
+    </div>
+  </nav>
+</header>
+
+<section class="ts-hero">
+  <div class="ts-hero-inner">
+    <div>
+      <h1>MFS <span>Tile Studio</span></h1>
+      <p>Preview floor tiles in real-time HD, calculate exact boxes + adhesive + 10% wastage, and order in one tap.</p>
+    </div>
+    <a href="02products.html?category=Tiles" class="wa-btn" style="background:var(--brand)">Browse Tile Catalogue</a>
+  </div>
+</section>
+
+<div class="ts-wrap">
+  <div>
+    <!-- STEP 1: TILE STYLE -->
+    <div class="ts-card">
+      <div class="ts-title"><i class="fa fa-th"></i> 1. Choose Tile Finish &amp; Style</div>
+      <div class="ts-grid-3" id="tileStyleGrid"></div>
+    </div>
+
+    <!-- STEP 2: SIZE, PATTERN & GROUT -->
+    <div class="ts-card">
+      <div class="ts-title"><i class="fa fa-sliders-h"></i> 2. Tile Size, Pattern &amp; Grout</div>
+      <div style="font-size:12px;font-weight:700;color:var(--dark)">Tile Size</div>
+      <div class="ts-pills" id="tileSizePills"></div>
+
+      <div style="font-size:12px;font-weight:700;color:var(--dark);margin-top:14px">Laying Pattern</div>
+      <div class="ts-pills" id="tilePatternPills"></div>
+
+      <div style="font-size:12px;font-weight:700;color:var(--dark);margin-top:14px">Grout Colour</div>
+      <div class="ts-pills" id="tileGroutPills"></div>
+    </div>
+
+    <!-- STEP 3: DIMENSIONS CALCULATOR -->
+    <div class="ts-card">
+      <div class="ts-title"><i class="fa fa-ruler-combined"></i> 3. Room Dimensions &amp; Box Calculator</div>
+      <div class="ts-grid-3">
+        <div class="ts-field">
+          <label for="tileLen">Length (m)</label>
+          <input type="number" id="tileLen" class="ts-input" value="5" min="0.5" step="0.1" oninput="TS.calc()">
+        </div>
+        <div class="ts-field">
+          <label for="tileWid">Width (m)</label>
+          <input type="number" id="tileWid" class="ts-input" value="4" min="0.5" step="0.1" oninput="TS.calc()">
+        </div>
+        <div class="ts-field">
+          <label for="tileWaste">Cutting Wastage</label>
+          <select id="tileWaste" class="ts-input" onchange="TS.calc()">
+            <option value="1.10" selected>10% (Standard)</option>
+            <option value="1.15">15% (Diagonal / Cuts)</option>
+            <option value="1.05">5% (Minimal)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="ts-stats">
+        <div class="ts-stat"><div class="v" id="tsArea">20.0 m²</div><div class="l">Room Area</div></div>
+        <div class="ts-stat"><div class="v" id="tsBoxes">16 boxes</div><div class="l">Boxes (+wastage)</div></div>
+        <div class="ts-stat"><div class="v" id="tsAdhesive">6 bags</div><div class="l">20kg Adhesive</div></div>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;cursor:pointer">
+        <input type="checkbox" id="tsIncludeAdhesive" checked onchange="TS.calc()" style="accent-color:var(--brand);width:16px;height:16px">
+        <span>Include Tile Adhesive (20kg @ KES 750/bag) &amp; Grout</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- RIGHT STICKY: HD SIMULATOR & QUOTE -->
+  <div class="ts-sticky">
+    <div class="ts-card">
+      <div class="ts-title"><i class="fa fa-eye"></i> Live HD Floor Preview</div>
+      <div class="ts-canvas-wrap">
+        <canvas id="tileCanvas" width="760" height="480"></canvas>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--gray)">
+        <span id="tsSimDesc" style="font-weight:700;color:var(--dark)">White Marble · 60x60cm</span>
+        <span id="tsSimPerBox">1.44 m² / box</span>
+      </div>
+
+      <div class="ts-total-row">
+        <div>
+          <div style="font-size:12px;color:var(--gray)">Estimated Total</div>
+          <div style="font-size:11px;color:var(--gray)" id="tsBreakdown">16 boxes + 6 adhesive</div>
+        </div>
+        <div class="ts-total-val" id="tsTotal">KES 0</div>
+      </div>
+
+      <div class="ts-actions">
+        <button type="button" class="ts-btn-primary" onclick="TS.addToCart()"><i class="fa fa-shopping-cart"></i> Add Estimate to Cart</button>
+        <button type="button" class="ts-btn-wa" onclick="TS.whatsappOrder()"><i class="fab fa-whatsapp"></i> Order Quote on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<nav class="mfs-bottom-nav" aria-label="Mobile Navigation">
+  <a href="01index.html" class="mfs-bn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a>
+  <a href="02products.html?category=Tiles" class="mfs-bn-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Tiles</span></a>
+  <a href="04cart.html" class="mfs-bn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg><span class="mfs-bn-badge" id="bn-cart-count">0</span><span>Cart</span></a>
+  <a href="08account.html" class="mfs-bn-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Account</span></a>
+</nav>
+
+<script type="module" src="assets/02js/firebase.js"></script>
+<script src="assets/02js/core.js"></script>
+<script>
+const TILE_STYLES = [
+  { id: 'marble-white', name: 'White Marble', sub: 'Polished Gloss', base: '#f4f4f2', vein: '#cbd5e1', gloss: true, pricePerBox: 1850 },
+  { id: 'carrara-grey', name: 'Carrara Grey', sub: 'Polished Porcelain', base: '#d1d5db', vein: '#6b7280', gloss: true, pricePerBox: 1950 },
+  { id: 'travertine', name: 'Warm Travertine', sub: 'Natural Matt', base: '#e6dccf', vein: '#b8a894', gloss: false, pricePerBox: 1650 },
+  { id: 'slate-dark', name: 'Charcoal Slate', sub: 'Anti-Slip Matt', base: '#374151', vein: '#1f2937', gloss: false, pricePerBox: 1750 },
+  { id: 'wood-oak', name: 'Oak Wood Plank', sub: 'Textured Matt', base: '#b08968', vein: '#7f5539', gloss: false, pricePerBox: 2100 },
+  { id: 'terracotta', name: 'Terracotta Clay', sub: 'Rustic Outdoor', base: '#c26d53', vein: '#9a4d36', gloss: false, pricePerBox: 1550 }
+];
+const TILE_SIZES = [
+  { id: '60x60', label: '60 x 60 cm', m2PerBox: 1.44, cols: 6 },
+  { id: '40x40', label: '40 x 40 cm', m2PerBox: 1.44, cols: 9 },
+  { id: '30x60', label: '30 x 60 cm', m2PerBox: 1.44, cols: 7 }
+];
+const TILE_PATTERNS = [
+  { id: 'straight', label: 'Straight Grid' },
+  { id: 'brick', label: 'Brick / Running' },
+  { id: 'diagonal', label: 'Diagonal 45°' }
+];
+const GROUT_COLORS = [
+  { id: 'white', label: 'Pure White', hex: '#f8fafc' },
+  { id: 'grey', label: 'Light Grey', hex: '#9ca3af' },
+  { id: 'charcoal', label: 'Charcoal', hex: '#1f2937' }
+];
+
+const TS = {
+  state: {
+    style: TILE_STYLES[0],
+    size: TILE_SIZES[0],
+    pattern: TILE_PATTERNS[0],
+    grout: GROUT_COLORS[1],
+    boxes: 16,
+    adhesiveBags: 6,
+    total: 0
+  },
+
+  init() {
+    this.renderOptions();
+    this.calc();
+  },
+
+  renderOptions() {
+    document.getElementById('tileStyleGrid').innerHTML = TILE_STYLES.map(s => `
+      <button type="button" class="ts-opt ${this.state.style.id === s.id ? 'active' : ''}" onclick="TS.setStyle('${s.id}')">
+        <div class="ts-swatch" style="background:linear-gradient(135deg,${s.base} 60%,${s.vein})"></div>
+        <div class="ts-opt-name">${s.name}</div>
+        <div class="ts-opt-sub">${s.sub} · KES ${s.pricePerBox.toLocaleString()}/box</div>
+      </button>
+    `).join('');
+
+    document.getElementById('tileSizePills').innerHTML = TILE_SIZES.map(sz => `
+      <button type="button" class="ts-pill ${this.state.size.id === sz.id ? 'active' : ''}" onclick="TS.setSize('${sz.id}')">${sz.label}</button>
+    `).join('');
+
+    document.getElementById('tilePatternPills').innerHTML = TILE_PATTERNS.map(p => `
+      <button type="button" class="ts-pill ${this.state.pattern.id === p.id ? 'active' : ''}" onclick="TS.setPattern('${p.id}')">${p.label}</button>
+    `).join('');
+
+    document.getElementById('tileGroutPills').innerHTML = GROUT_COLORS.map(g => `
+      <button type="button" class="ts-pill ${this.state.grout.id === g.id ? 'active' : ''}" onclick="TS.setGrout('${g.id}')">${g.label}</button>
+    `).join('');
+  },
+
+  setStyle(id) { this.state.style = TILE_STYLES.find(x => x.id === id); this.renderOptions(); this.calc(); },
+  setSize(id) { this.state.size = TILE_SIZES.find(x => x.id === id); this.renderOptions(); this.calc(); },
+  setPattern(id) { this.state.pattern = TILE_PATTERNS.find(x => x.id === id); this.renderOptions(); this.draw(); },
+  setGrout(id) { this.state.grout = GROUT_COLORS.find(x => x.id === id); this.renderOptions(); this.draw(); },
+
+  calc() {
+    const len = Math.max(0.5, parseFloat(document.getElementById('tileLen').value) || 0);
+    const wid = Math.max(0.5, parseFloat(document.getElementById('tileWid').value) || 0);
+    const waste = parseFloat(document.getElementById('tileWaste').value) || 1.1;
+    const incAdh = document.getElementById('tsIncludeAdhesive').checked;
+
+    const area = len * wid;
+    const boxes = Math.max(1, Math.ceil((area * waste) / this.state.size.m2PerBox));
+    const adhBags = Math.max(1, Math.ceil(area / 4));
+
+    const tileCost = boxes * this.state.style.pricePerBox;
+    const adhCost = incAdh ? (adhBags * 750) : 0;
+    const total = tileCost + adhCost;
+
+    this.state.boxes = boxes;
+    this.state.adhesiveBags = adhBags;
+    this.state.total = total;
+
+    document.getElementById('tsArea').textContent = area.toFixed(1) + ' m²';
+    document.getElementById('tsBoxes').textContent = boxes + ' box' + (boxes > 1 ? 'es' : '');
+    document.getElementById('tsAdhesive').textContent = adhBags + ' bag' + (adhBags > 1 ? 's' : '');
+    document.getElementById('tsSimDesc').textContent = `${this.state.style.name} · ${this.state.size.label}`;
+    document.getElementById('tsSimPerBox').textContent = `${this.state.size.m2PerBox} m² / box`;
+    document.getElementById('tsBreakdown').textContent = `${boxes} boxes` + (incAdh ? ` + ${adhBags} adhesive bags` : '');
+    document.getElementById('tsTotal').textContent = 'KES ' + total.toLocaleString();
+
+    this.draw();
+  },
+
+  draw() {
+    const c = document.getElementById('tileCanvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const st = this.state.style;
+    const grout = this.state.grout.hex;
+    const horizon = 175;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Upper room wall
+    const wallG = ctx.createLinearGradient(0, 0, 0, horizon);
+    wallG.addColorStop(0, '#f8fafc');
+    wallG.addColorStop(1, '#e2e8f0');
+    ctx.fillStyle = wallG;
+    ctx.fillRect(0, 0, W, horizon);
+
+    // Baseboard
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, horizon - 10, W, 10);
+
+    // Floor base (grout)
+    ctx.fillStyle = grout;
+    ctx.fillRect(0, horizon, W, H - horizon);
+
+    // Perspective Tile Grid
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, horizon, W, H - horizon);
+    ctx.clip();
+
+    const rows = 10;
+    const cols = this.state.size.cols + 4;
+    const isBrick = this.state.pattern.id === 'brick';
+    const isDiag = this.state.pattern.id === 'diagonal';
+
+    for (let r = 0; r < rows; r++) {
+      const t0 = Math.pow(r / rows, 1.45);
+      const t1 = Math.pow((r + 1) / rows, 1.45);
+      const y0 = horizon + t0 * (H - horizon);
+      const y1 = horizon + t1 * (H - horizon);
+      const spread0 = 0.45 + t0 * 0.95;
+      const spread1 = 0.45 + t1 * 0.95;
+
+      for (let col = -cols; col <= cols; col++) {
+        const offset = isBrick && (r % 2 === 1) ? 0.5 : 0;
+        const diagShift = isDiag ? r * 0.35 : 0;
+        const cIdx = col + offset + diagShift;
+        const x0L = W / 2 + (cIdx * (W / cols)) * spread0;
+        const x0R = W / 2 + ((cIdx + 1) * (W / cols)) * spread0;
+        const x1L = W / 2 + (cIdx * (W / cols)) * spread1;
+        const x1R = W / 2 + ((cIdx + 1) * (W / cols)) * spread1;
+
+        ctx.beginPath();
+        ctx.moveTo(x0L + 1.5, y0 + 1.5);
+        ctx.lineTo(x0R - 1.5, y0 + 1.5);
+        ctx.lineTo(x1R - 1.5, y1 - 1.5);
+        ctx.lineTo(x1L + 1.5, y1 - 1.5);
+        ctx.closePath();
+
+        ctx.fillStyle = st.base;
+        ctx.fill();
+
+        // Subtle stone/wood vein
+        ctx.strokeStyle = st.vein;
+        ctx.globalAlpha = 0.25;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x0L + 8, (y0 + y1) / 2);
+        ctx.lineTo(x1R - 8, (y0 + y1) / 2 + (col % 2 === 0 ? 4 : -4));
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Specular daylight sheen on glossy tiles
+    if (st.gloss) {
+      const sheen = ctx.createLinearGradient(0, horizon, W * 0.7, H);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.28)');
+      sheen.addColorStop(0.5, 'rgba(255,255,255,0.06)');
+      sheen.addColorStop(1, 'rgba(0,0,0,0.08)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(0, horizon, W, H - horizon);
+    }
+    ctx.restore();
+  },
+
+  addToCart() {
+    let cart = JSON.parse(localStorage.getItem('mfsCart') || '[]');
+    const id = `TILE-${this.state.style.id}-${this.state.size.id}`;
+    cart = cart.filter(c => c.cartId !== id);
+    cart.push({
+      cartId: id,
+      id,
+      name: `${this.state.style.name} Tiles (${this.state.size.label})`,
+      brand: 'MFS Tiles',
+      image: 'assets/03images/tiles.jpg',
+      price: this.state.style.pricePerBox,
+      discount: 0,
+      quantity: this.state.boxes,
+      stock: 500
+    });
+    if (document.getElementById('tsIncludeAdhesive').checked) {
+      const adhId = 'TILE-ADHESIVE-20KG';
+      cart = cart.filter(c => c.cartId !== adhId);
+      cart.push({
+        cartId: adhId,
+        id: adhId,
+        name: 'Tile Adhesive (20kg Bag)',
+        brand: 'MFS Hardware',
+        image: 'assets/03images/simba cement.jpg',
+        price: 750,
+        discount: 0,
+        quantity: this.state.adhesiveBags,
+        stock: 500
+      });
+    }
+    saveCart(cart);
+    showToast('Tile estimate added to cart');
+  },
+
+  whatsappOrder() {
+    const msg = [
+      '*TILE ESTIMATE — MFS Tile Studio*',
+      `Tile: ${this.state.style.name} (${this.state.size.label})`,
+      `Pattern: ${this.state.pattern.label} | Grout: ${this.state.grout.label}`,
+      `Boxes Needed: ${this.state.boxes}`,
+      document.getElementById('tsIncludeAdhesive').checked ? `Tile Adhesive (20kg): ${this.state.adhesiveBags} bags` : '',
+      `Estimated Total: KES ${this.state.total.toLocaleString()}`
+    ].filter(Boolean).join('\n');
+    window.open('https://wa.me/254716356483?text=' + encodeURIComponent(msg), '_blank');
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => TS.init());
+</script>
+</body>
+</html>
