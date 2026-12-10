@@ -63,10 +63,11 @@ function showToast(message) {
 // ===== CART COUNT =====
 function updateCartCount() {
   var cartData = JSON.parse(localStorage.getItem('mfsCart')) || [];
-  var countEl = document.getElementById('cart-count');
-  if (!countEl) return;
   var total = cartData.reduce(function (s, i) { return s + (i.quantity || i.qty || 1); }, 0);
-  countEl.textContent = total;
+  var countEl = document.getElementById('cart-count');
+  if (countEl) countEl.textContent = total;
+  var bnCountEl = document.getElementById('bn-cart-count');
+  if (bnCountEl) bnCountEl.textContent = total;
 }
 
 // ===== SAVE CART HELPER (always stamp time) =====
@@ -124,14 +125,52 @@ function formatFullName(name) {
     .join(' ');
 }
 
-// ===== PHONE VALIDATION =====
+// ===== PHONE VALIDATION & KENYA (+254) INPUT MASK =====
+function normalizeKenyanPhone(phone) {
+  var clean = String(phone || '').replace(/\D/g, '');
+  if (clean.startsWith('254') && clean.length >= 12) {
+    clean = '0' + clean.slice(3, 12);
+  } else if ((clean.startsWith('7') || clean.startsWith('1')) && clean.length === 9) {
+    clean = '0' + clean;
+  }
+  return clean;
+}
+
 function isValidKenyanPhone(phone) {
-  var clean = String(phone).replace(/\D/g, '');
+  var clean = normalizeKenyanPhone(phone);
   return clean.length === 10 && (clean.startsWith('07') || clean.startsWith('01'));
+}
+
+function initKenyanPhoneInputs() {
+  document.querySelectorAll('.ke-phone-input').forEach(function (input) {
+    if (input.dataset.keBound) return;
+    input.dataset.keBound = '1';
+    input.addEventListener('input', function () {
+      var v = input.value.replace(/\D/g, '');
+      if (v.startsWith('254')) v = '0' + v.slice(3);
+      if (v.length > 0) {
+        if (v[0] === '7' || v[0] === '1') {
+          v = v.slice(0, 9);
+        } else if (v[0] === '0') {
+          if (v.length >= 2 && v[1] !== '7' && v[1] !== '1') {
+            v = '0';
+            showToast('Kenyan number must start with 07 or 01');
+          } else {
+            v = v.slice(0, 10);
+          }
+        } else {
+          v = '';
+          showToast('Kenyan number must start with 07 or 01');
+        }
+      }
+      input.value = v;
+    });
+  });
 }
 
 // ===== INIT =====
 document.addEventListener('DOMContentLoaded', function () {
   updateCartCount();
   updateStickyCart();
+  initKenyanPhoneInputs();
 });

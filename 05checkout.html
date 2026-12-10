@@ -80,8 +80,14 @@
         </div>
         <div class="form-group">
           <label class="form-label">Phone Number <span class="req">*</span></label>
-          <input type="tel" id="customer-phone" class="form-input" placeholder="07XXXXXXXX" maxlength="10">
-          <span class="form-hint">Must start with 07 or 01 — 10 digits</span>
+          <div class="ke-phone-wrap">
+            <span class="ke-phone-prefix" title="Kenya (+254)">
+              <svg class="ke-flag-svg" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="6" fill="#000"/><rect y="6" width="30" height="1" fill="#fff"/><rect y="7" width="30" height="6" fill="#bb0000"/><rect y="13" width="30" height="1" fill="#fff"/><rect y="14" width="30" height="6" fill="#006600"/><ellipse cx="15" cy="10" rx="2.2" ry="4.5" fill="#bb0000" stroke="#fff" stroke-width=".6"/></svg>
+              <span>+254</span>
+            </span>
+            <input type="tel" id="customer-phone" class="form-input ke-phone-input" inputmode="numeric" placeholder="07XX XXX XXX" maxlength="10">
+          </div>
+          <span class="form-hint">Enter 07... or 01... (Kenyan mobile)</span>
           <span class="form-error" id="err-phone"></span>
         </div>
       </div>
@@ -166,7 +172,13 @@
           </div>
           <div class="form-group" style="margin-top:14px">
             <label class="form-label">MPesa Number <span class="req">*</span></label>
-            <input type="tel" id="mpesa-phone" class="form-input" placeholder="07XXXXXXXX" maxlength="10">
+            <div class="ke-phone-wrap">
+              <span class="ke-phone-prefix" title="Kenya (+254)">
+                <svg class="ke-flag-svg" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="6" fill="#000"/><rect y="6" width="30" height="1" fill="#fff"/><rect y="7" width="30" height="6" fill="#bb0000"/><rect y="13" width="30" height="1" fill="#fff"/><rect y="14" width="30" height="6" fill="#006600"/><ellipse cx="15" cy="10" rx="2.2" ry="4.5" fill="#bb0000" stroke="#fff" stroke-width=".6"/></svg>
+                <span>+254</span>
+              </span>
+              <input type="tel" id="mpesa-phone" class="form-input ke-phone-input" inputmode="numeric" placeholder="07XX XXX XXX" maxlength="10">
+            </div>
             <span class="form-error" id="err-mpesa"></span>
           </div>
         </div>
