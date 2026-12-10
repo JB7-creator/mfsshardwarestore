@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MFS CRM — Client Management &amp; Campaigns</title>
+  <link rel="stylesheet" href="assets/01css/admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .crm-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .crm-tab {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all .18s;
+    }
+    .crm-tab.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .crm-panel { display: none; }
+    .crm-panel.active { display: block; }
+    .seg-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .seg-contractor { background: #fff3eb; color: #d95400; }
+    .seg-diy { background: #eff6ff; color: #2563eb; }
+    .seg-reseller { background: #ecfdf5; color: #059669; }
+    .crm-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .qr-poster-card {
+      background: #fff;
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+    .qr-box {
+      display: inline-flex;
+      padding: 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 14px 0;
+    }
+    .camp-textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+    }
+    @media (max-width: 768px) {
+      .crm-grid-2 { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
+    }
+    @media print {
+      .admin-sidebar, .admin-topbar, .stats-grid, .crm-tabs, .no-print { display: none !important; }
+      .admin-main { margin-left: 0 !important; padding: 0 !important; }
+      .qr-poster-card { border: 2px solid #111; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<aside class="admin-sidebar" id="adminSidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div>
+      <div class="logo-title">MFS CRM</div>
+      <div class="logo-sub">Client &amp; Growth Hub</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">CRM</div>
+    <a href="crm.html" class="nav-item active"><i class="fa fa-users"></i><span>Clients &amp; Campaigns</span></a>
+    <a href="subscribe.html" target="_blank" class="nav-item"><i class="fa fa-qrcode"></i><span>Public Opt-In Page</span></a>
+    <div class="nav-label">Store Admin</div>
+    <a href="06admin.html" class="nav-item"><i class="fa fa-chart-line"></i><span>Orders &amp; Revenue</span></a>
+    <a href="07admin-product-list.html" class="nav-item"><i class="fa fa-box"></i><span>Products</span></a>
+    <a href="12admin-banners.html" class="nav-item"><i class="fa fa-images"></i><span>Banners</span></a>
+    <div class="nav-label">Storefront</div>
+    <a href="01index.html" target="_blank" class="nav-item"><i class="fa fa-store"></i><span>View Store</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-user-pill">
+      <div class="admin-avatar">M</div>
+      <div>
+        <div class="admin-name" id="adminEmailDisplay">Admin</div>
+        <div class="admin-role">CRM Manager</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="crmLogout()"><i class="fa fa-sign-out-alt"></i> Logout</button>
+  </div>
+</aside>
+
+<div class="admin-main">
+  <header class="admin-topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="document.getElementById('adminSidebar').classList.toggle('open')"><i class="fa fa-bars"></i></button>
+      <div>
+        <div class="topbar-title">Customer Relationship Management</div>
+        <div class="topbar-date" id="crmSubtitle">Manage clients, QR opt-ins, email &amp; WhatsApp broadcasts</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-outline" onclick="syncOrdersToCrm()" id="syncOrdersBtn"><i class="fa fa-sync"></i> Sync Orders</button>
+      <button class="btn btn-primary" onclick="openAddClientModal()"><i class="fa fa-user-plus"></i> Add Client</button>
+    </div>
+  </header>
+
+  <main class="admin-content">
+    <!-- KPI STRIP -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon orange"><i class="fa fa-users"></i></div>
+        <div><div class="stat-label">Total Clients</div><div class="stat-value" id="kpiTotalClients">0</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fa fa-hard-hat"></i></div>
+        <div><div class="stat-label">Contractors / Pros</div><div class="stat-value" id="kpiContractors">0</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fa fa-envelope-open-text"></i></div>
+        <div><div class="stat-label">Email Subscribers</div><div class="stat-value" id="kpiEmailSubs">0</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber"><i class="fa fa-coins"></i></div>
+        <div><div class="stat-label">Tracked Spend (KES)</div><div class="stat-value" id="kpiTotalSpend">0</div></div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="crm-tabs">
+      <button class="crm-tab active" onclick="switchCrmTab('clients', this)"><i class="fa fa-address-book"></i> Clients &amp; Segments</button>
+      <button class="crm-tab" onclick="switchCrmTab('campaigns', this)"><i class="fa fa-bullhorn"></i> Email &amp; WhatsApp Campaigns</button>
+      <button class="crm-tab" onclick="switchCrmTab('qr', this)"><i class="fa fa-qrcode"></i> QR Codes &amp; Counter Poster</button>
+    </div>
+
+    <!-- PANEL 1: CLIENTS -->
+    <section class="crm-panel active" id="panel-clients">
+      <div class="admin-card">
+        <div class="filters-row" style="margin-bottom:14px">
+          <input type="text" id="crmSearch" class="filter-input" placeholder="Search name, phone (07...), email, location..." oninput="renderClientsTable()">
+          <select id="crmSegFilter" class="filter-select" onchange="renderClientsTable()">
+            <option value="">All Segments</option>
+            <option value="contractor">Contractors / Fundis</option>
+            <option value="diy">Homeowners / DIY</option>
+            <option value="reseller">Hardware Shops</option>
+          </select>
+          <select id="crmOptFilter" class="filter-select" onchange="renderClientsTable()">
+            <option value="">All Channels</option>
+            <option value="email">Has Email Opt-In</option>
+            <option value="wa">WhatsApp Opt-In</option>
+          </select>
+          <button class="btn btn-outline" onclick="exportClientsCsv()"><i class="fa fa-download"></i> Export CSV</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Segment</th>
+                <th>Orders / Spend</th>
+                <th>Source</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="crmClientsBody">
+              <tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-3)">Loading clients...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: CAMPAIGNS -->
+    <section class="crm-panel" id="panel-campaigns">
+      <div class="crm-grid-2">
+        <div class="admin-card">
+          <h3 style="margin-bottom:12px;font-size:15px">Compose New Arrivals / Offer Campaign</h3>
+          <div class="pf-group" style="margin-bottom:10px">
+            <label class="pf-label">Target Audience</label>
+            <select id="campAudience" class="filter-select" style="width:100%" onchange="updateCampaignReach()">
+              <option value="all">All Opted-In Clients</option>
+              <option value="contractor">Contractors &amp; Fundis Only</option>
+              <option value="diy">Homeowners / DIY Only</option>
+              <option value="reseller">Hardware Resellers Only</option>
+            </select>
+          </div>
+          <div class="pf-group" style="margin-bottom:10px">
+            <label class="pf-label">Email Subject / Campaign Title</label>
+            <input type="text" id="campSubject" class="pf-input" value="New Arrivals &amp; Trade Offers — MFS Hardware Store">
+          </div>
+          <div class="pf-group" style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+              <label class="pf-label" style="margin:0">Message Body</label>
+              <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:11px" onclick="insertLatestProducts()"><i class="fa fa-plus"></i> Insert Latest Products</button>
+            </div>
+            <textarea id="campBody" class="camp-textarea" placeholder="Write your New Arrivals update, flash deal, or replenishment reminder..."></textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="launchEmailCampaign()"><i class="fa fa-envelope"></i> Open Email Draft (BCC)</button>
+            <button class="btn btn-outline" onclick="copyWhatsAppBroadcast()"><i class="fab fa-whatsapp"></i> Copy WhatsApp Text &amp; Numbers</button>
+            <button class="btn btn-outline" onclick="exportClientsCsv(true)"><i class="fa fa-file-csv"></i> Export Brevo/Resend CSV</button>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h3 style="margin-bottom:12px;font-size:15px">Audience Reach &amp; Automation Tips</h3>
+          <div style="background:var(--surface-2);padding:14px;border-radius:10px;margin-bottom:14px">
+            <div style="font-size:12px;color:var(--text-2)">Selected Segment Reach</div>
+            <div style="font-size:22px;font-weight:800;color:var(--brand);margin-top:4px" id="campReachCount">0 clients</div>
+            <div style="font-size:12px;color:var(--text-2);margin-top:4px" id="campReachBreakdown">0 with Email &bull; 0 with WhatsApp</div>
+          </div>
+          <ul style="font-size:13px;color:var(--text-2);line-height:1.7;padding-left:18px">
+            <li><strong>New Arrivals Digest:</strong> Click <em>Insert Latest Products</em> to pull the newest active items directly from Firestore.</li>
+            <li><strong>Email Automation (Brevo / Resend):</strong> Export the segment CSV and import into Brevo for scheduled weekly newsletters.</li>
+            <li><strong>WhatsApp Community:</strong> Use <em>Copy WhatsApp Text &amp; Numbers</em> to post in your MFS Builders Broadcast list.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: QR CODES & POSTER -->
+    <section class="crm-panel" id="panel-qr">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px" class="no-print">
+        <p style="font-size:13px;color:var(--text-2)">Print this poster for your store counter or copy the link for your WhatsApp AI Agent.</p>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline" onclick="copySubscribeLink()"><i class="fa fa-copy"></i> Copy /join Link</button>
+          <button class="btn btn-primary" onclick="window.print()"><i class="fa fa-print"></i> Print Counter Poster</button>
+        </div>
+      </div>
+
+      <div class="crm-grid-2">
+        <div class="qr-poster-card">
+          <div style="font-size:12px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.6px">MFS Hardware Store &bull; Muriru</div>
+          <h2 style="font-size:20px;font-weight:800;margin-top:6px">Scan for New Arrivals &amp; Trade Prices</h2>
+          <p style="font-size:13px;color:var(--text-2);margin-top:4px">Join our Builders Club in 10 seconds to get restock alerts &amp; flash deals.</p>
+          <div class="qr-box"><div id="qrWebJoin"></div></div>
+          <div style="font-size:12px;font-weight:600;color:var(--text)" id="qrWebUrlText"></div>
+        </div>
+
+        <div class="qr-poster-card">
+          <div style="font-size:12px;font-weight:700;color:#16a34a;text-transform:uppercase;letter-spacing:.6px">WhatsApp Instant Assistant</div>
+          <h2 style="font-size:20px;font-weight:800;margin-top:6px">Scan to Chat &amp; Join on WhatsApp</h2>
+          <p style="font-size:13px;color:var(--text-2);margin-top:4px">Ask for prices, check stock, or subscribe directly via WhatsApp.</p>
+          <div class="qr-box"><div id="qrWaJoin"></div></div>
+          <div style="font-size:12px;font-weight:600;color:var(--text)">wa.me/254716356483?text=JOIN%20MFS</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ADD CLIENT MODAL -->
+<div class="modal" id="addClientModal">
+  <div class="modal-card" style="max-width:440px">
+    <div class="modal-hdr">
+      <h3>Add / Update Client</h3>
+      <button class="modal-close" onclick="closeAddClientModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="pf-group" style="margin-bottom:10px">
+        <label class="pf-label">Full Name *</label>
+        <input type="text" id="mc-name" class="pf-input" placeholder="e.g. Peter Mwangi">
+      </div>
+      <div class="pf-group" style="margin-bottom:10px">
+        <label class="pf-label">Kenyan Phone (07... or 01...) *</label>
+        <input type="tel" id="mc-phone" class="pf-input" placeholder="07XXXXXXXX" maxlength="10">
+      </div>
+      <div class="pf-group" style="margin-bottom:10px">
+        <label class="pf-label">Email</label>
+        <input type="email" id="mc-email" class="pf-input" placeholder="client@example.com">
+      </div>
+      <div class="pf-group" style="margin-bottom:10px">
+        <label class="pf-label">Location</label>
+        <input type="text" id="mc-location" class="pf-input" placeholder="e.g. Narumoru">
+      </div>
+      <div class="pf-group" style="margin-bottom:14px">
+        <label class="pf-label">Segment</label>
+        <select id="mc-segment" class="pf-input">
+          <option value="contractor">Contractor / Fundi</option>
+          <option value="diy">Homeowner / DIY</option>
+          <option value="reseller">Hardware Shop</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="saveManualClient()">Save Client</button>
+    </div>
+  </div>
+</div>
+
+<div id="adminToast" class="admin-toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module" src="assets/02js/firebase.js"></script>
+<script type="module" src="assets/02js/crm.js"></script>
+</body>
+</html>

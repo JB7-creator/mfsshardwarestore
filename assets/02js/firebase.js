@@ -52,9 +52,10 @@ const db        = getFirestore(app);
 const auth      = getAuth(app);
 
 // ── COLLECTION NAMES ─────────────────────────────────────────
-const COL_PRODUCTS = "products";
-const COL_ORDERS   = "orders";
-const COL_SETTINGS = "settings";
+const COL_PRODUCTS  = "products";
+const COL_ORDERS    = "orders";
+const COL_SETTINGS  = "settings";
+const COL_CUSTOMERS = "customers";
 
 /* ============================================================
    MFS — GLOBAL API
@@ -396,6 +397,140 @@ window.MFS = {
         }
       }
       return { ok: true, migrated: count };
+    }
+  },
+
+  /* ----------------------------------------------------------
+     CUSTOMERS — CRM Firestore CRUD & Subscription
+  ---------------------------------------------------------- */
+  customers: {
+
+    normalizePhone(raw) {
+      let clean = String(raw || "").replace(/\D/g, "");
+      if (clean.startsWith("254") && clean.length >= 12) clean = "0" + clean.slice(3, 12);
+      else if ((clean.startsWith("7") || clean.startsWith("1")) && clean.length === 9) clean = "0" + clean;
+      return clean;
+    },
+
+    async subscribe(customerData) {
+      const phone = this.normalizePhone(customerData.phone);
+      if (!phone) return { ok: false, error: "Valid Kenyan phone required" };
+
+      const payload = {
+        phone,
+        name: (customerData.name || "").trim() || "MFS Client",
+        email: (customerData.email || "").trim().toLowerCase(),
+        location: (customerData.location || "").trim(),
+        segment: customerData.segment || "diy",
+        optInWhatsApp: customerData.optInWhatsApp !== false,
+        optInEmail: customerData.optInEmail !== false,
+        source: customerData.source || "qr_subscribe",
+        notes: customerData.notes || "",
+        updatedAt: serverTimestamp()
+      };
+
+      const local = JSON.parse(localStorage.getItem("mfsCustomers") || "[]");
+      const idx = local.findIndex(c => c.phone === phone);
+      const mergedLocal = {
+        ...(idx > -1 ? local[idx] : { totalOrders: 0, totalSpend: 0, createdAt: new Date().toISOString() }),
+        ...payload,
+        totalOrders: (idx > -1 ? (local[idx].totalOrders || 0) : 0) + (customerData.addOrderSpend ? 1 : 0),
+        totalSpend: (idx > -1 ? (local[idx].totalSpend || 0) : 0) + (Number(customerData.addOrderSpend) || 0),
+        lastOrderAt: customerData.addOrderSpend ? new Date().toISOString() : (idx > -1 ? local[idx].lastOrderAt : null),
+        updatedAt: new Date().toISOString()
+      };
+      if (idx > -1) local[idx] = mergedLocal; else local.unshift(mergedLocal);
+      localStorage.setItem("mfsCustomers", JSON.stringify(local));
+
+      try {
+        const ref = doc(db, COL_CUSTOMERS, phone);
+        const snap = await getDoc(ref);
+        const existing = snap.exists() ? snap.data() : {};
+        const docData = {
+          ...existing,
+          ...payload,
+          totalOrders: (existing.totalOrders || 0) + (customerData.addOrderSpend ? 1 : 0),
+          totalSpend: (existing.totalSpend || 0) + (Number(customerData.addOrderSpend) || 0),
+          lastOrderAt: customerData.addOrderSpend ? new Date().toISOString() : (existing.lastOrderAt || null),
+          createdAt: existing.createdAt || serverTimestamp()
+        };
+        await setDoc(ref, docData, { merge: true });
+        return { ok: true, phone, customer: docData };
+      } catch (err) {
+        console.warn("customers.subscribe Firestore fallback:", err.message);
+        return { ok: true, phone, offline: true, customer: mergedLocal };
+      }
+    },
+
+    async getAll() {
+      try {
+        const snap = await getDocs(collection(db, COL_CUSTOMERS));
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        if (list.length) {
+          localStorage.setItem("mfsCustomers", JSON.stringify(list));
+          return list;
+        }
+      } catch (err) {
+        console.warn("customers.getAll failed:", err.message);
+      }
+      return JSON.parse(localStorage.getItem("mfsCustomers") || "[]");
+    },
+
+    async update(phone, updates) {
+      const id = this.normalizePhone(phone);
+      try {
+        await updateDoc(doc(db, COL_CUSTOMERS, id), { ...updates, updatedAt: serverTimestamp() });
+        return { ok: true };
+      } catch (err) {
+        console.error("customers.update error:", err);
+        return { ok: false, error: err.message };
+      }
+    },
+
+    async syncFromOrders(ordersList) {
+      const orders = Array.isArray(ordersList) ? ordersList : await window.MFS.orders.getAll();
+      const map = {};
+      orders.forEach(o => {
+        const phone = this.normalizePhone(o.phone);
+        if (!phone) return;
+        if (!map[phone]) {
+          map[phone] = {
+            phone,
+            name: o.name || "MFS Client",
+            email: o.email || "",
+            location: o.location || "",
+            segment: "diy",
+            totalOrders: 0,
+            totalSpend: 0,
+            lastOrderAt: null,
+            optInWhatsApp: true,
+            optInEmail: Boolean(o.email),
+            source: "order_sync"
+          };
+        }
+        map[phone].totalOrders += 1;
+        map[phone].totalSpend += Number(o.total) || 0;
+        if (o.name && map[phone].name === "MFS Client") map[phone].name = o.name;
+        if (o.location && !map[phone].location) map[phone].location = o.location;
+        if (map[phone].totalOrders >= 3 || map[phone].totalSpend >= 25000) map[phone].segment = "contractor";
+        map[phone].lastOrderAt = o.date || new Date().toISOString();
+      });
+
+      const entries = Object.values(map);
+      for (const c of entries) {
+        try {
+          await setDoc(doc(db, COL_CUSTOMERS, c.phone), {
+            ...c,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        } catch (e) {
+          console.warn("syncFromOrders skip:", c.phone, e.message);
+        }
+      }
+      localStorage.setItem("mfsCustomers", JSON.stringify(entries));
+      return { ok: true, synced: entries.length };
     }
   },
 

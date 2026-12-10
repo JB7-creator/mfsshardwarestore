@@ -240,6 +240,15 @@ function placeOrder() {
       console.warn('Firestore order save fallback to localStorage:', err);
     });
   }
+  if (window.MFS && window.MFS.customers && typeof window.MFS.customers.subscribe === 'function') {
+    window.MFS.customers.subscribe({
+      phone: phone,
+      name: name,
+      location: location,
+      source: 'checkout',
+      addOrderSpend: total
+    }).catch(function () {});
+  }
 
   // Clear cart
   localStorage.removeItem('mfsCart');
