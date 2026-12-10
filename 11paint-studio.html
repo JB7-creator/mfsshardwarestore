@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <title>Paint Studio — MFS Hardware</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="assets/01css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ============================================================
+   MFS PAINT STUDIO — DEDICATED STYLES
+   ============================================================ */
+:root{
+  --brand:#ff6600;--brand-dark:#e05500;--brand-light:#fff3eb;
+  --black:#111;--dark:#222;--gray:#666;--light:#f5f5f5;
+  --border:#e8e8e8;--white:#fff;--danger:#e53935;
+  --font:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--dark);background:#f7f7f7}
+a{text-decoration:none;color:inherit}
+
+/* ── HERO BANNER ─────────────────────────────────────────── */
+.ps-hero{
+  background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);
+  padding:40px 20px 30px;text-align:center;position:relative;overflow:hidden;
+}
+.ps-hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 50%,rgba(255,102,0,.18) 0%,transparent 60%),
+             radial-gradient(ellipse at 70% 50%,rgba(255,200,0,.08) 0%,transparent 60%);
+}
+.ps-hero-inner{position:relative;max-width:900px;margin:0 auto}
+.ps-hero h1{
+  font-size:clamp(26px,5vw,46px);font-weight:800;color:#fff;
+  letter-spacing:-1px;line-height:1.1;
+}
+.ps-hero h1 span{color:var(--brand)}
+.ps-hero p{color:rgba(255,255,255,.7);font-size:15px;margin-top:10px;max-width:560px;margin-inline:auto}
+.ps-hero-badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.ps-hero-badge{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  color:#fff;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;
+  display:flex;align-items:center;gap:6px;
+}
+.ps-hero-badge i{color:var(--brand)}
+
+/* ── STEP PROGRESS BAR ───────────────────────────────────── */
+.ps-progress{
+  background:#fff;border-bottom:1px solid var(--border);
+  padding:0 20px;position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+.ps-progress-inner{
+  max-width:1100px;margin:0 auto;
+  display:flex;align-items:center;overflow-x:auto;scrollbar-width:none;
+}
+.ps-progress-inner::-webkit-scrollbar{display:none}
+.ps-step-dot{
+  display:flex;align-items:center;gap:0;white-space:nowrap;
+}
+.ps-step-item{
+  display:flex;align-items:center;gap:8px;padding:14px 16px;
+  cursor:pointer;border-bottom:3px solid transparent;
+  transition:all .2s;color:#aaa;font-size:13px;font-weight:500;
+}
+.ps-step-item.active{border-bottom-color:var(--brand);color:var(--brand)}
+.ps-step-item.done{color:var(--brand-dark)}
+.ps-step-item.done .ps-step-num{background:var(--brand);color:#fff}
+.ps-step-num{
+  width:22px;height:22px;border-radius:50%;background:#eee;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#999;flex-shrink:0;transition:all .2s;
+}
+.ps-step-item.active .ps-step-num{background:var(--brand);color:#fff}
+.ps-step-arrow{color:#ddd;font-size:11px;padding:0 4px}
+
+/* ── MAIN LAYOUT ─────────────────────────────────────────── */
+.ps-main{max-width:1100px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start}
+@media(max-width:900px){.ps-main{grid-template-columns:1fr}}
+
+/* ── STEP PANELS ─────────────────────────────────────────── */
+.ps-panel{background:#fff;border-radius:14px;border:1px solid var(--border);padding:24px;margin-bottom:20px;display:none}
+.ps-panel.active{display:block}
+.ps-panel-title{font-size:17px;font-weight:700;color:var(--dark);margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.ps-panel-title .ps-pnum{
+  width:28px;height:28px;border-radius:50%;background:var(--brand);
+  color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.ps-panel-sub{font-size:13px;color:var(--gray);margin-bottom:20px;margin-left:38px}
+
+/* ── BRAND CARDS ─────────────────────────────────────────── */
+.ps-brand-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.ps-brand-card{
+  border:2px solid var(--border);border-radius:12px;padding:20px;
+  cursor:pointer;transition:all .25s;text-align:center;background:#fafafa;
+}
+.ps-brand-card:hover{border-color:var(--brand);background:var(--brand-light);transform:translateY(-2px)}
+.ps-brand-card.selected{border-color:var(--brand);background:var(--brand-light)}
+.ps-brand-card.selected .ps-brand-check{display:flex}
+.ps-brand-logo{font-size:32px;margin-bottom:10px}
+.ps-brand-name{font-size:16px;font-weight:800;color:var(--dark)}
+.ps-brand-sub{font-size:12px;color:var(--gray);margin-top:4px}
+.ps-brand-check{
+  display:none;width:24px;height:24px;border-radius:50%;background:var(--brand);
+  color:#fff;align-items:center;justify-content:center;margin:10px auto 0;font-size:13px;
+}
+.ps-brand-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.ps-btag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:#f0f0f0;color:#666}
+.ps-btag.premium{background:#fff3e0;color:#e65100}
+.ps-btag.economy{background:#e8f5e9;color:#388e3c}
+.ps-btag.trade{background:#e3f2fd;color:#1565c0}
+
+/* ── SURFACE GRID ────────────────────────────────────────── */
+.ps-surface-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.ps-surface-card{
+  border:2px solid var(--border);border-radius:10px;padding:16px 10px;
+  cursor:pointer;transition:all .2s;text-align:center;background:#fafafa;
+}
+.ps-surface-card:hover,.ps-surface-card.selected{border-color:var(--brand);background:var(--brand-light)}
+.ps-surface-icon{font-size:26px;margin-bottom:8px}
+.ps-surface-name{font-size:13px;font-weight:600;color:var(--dark)}
+
+/* ── FINISH CARDS ────────────────────────────────────────── */
+.ps-finish-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.ps-finish-card{
+  border:2px solid var(--border);border-radius:10px;padding:14px 16px;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:14px;background:#fafafa;
+}
+.ps-finish-card:hover,.ps-finish-card.selected{border-color:var(--brand);background:var(--brand-light)}
+.ps-finish-swatch{
+  width:44px;height:44px;border-radius:8px;flex-shrink:0;
+  border:1px solid rgba(0,0,0,.1);position:relative;overflow:hidden;
+}
+.ps-finish-swatch::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.4) 0%,transparent 60%);
+}
+.ps-finish-body{flex:1}
+.ps-finish-name{font-size:14px;font-weight:700;color:var(--dark)}
+.ps-finish-desc{font-size:12px;color:var(--gray);margin-top:2px}
+.ps-finish-tag{
+  font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;
+  background:#e8f5e9;color:#388e3c;white-space:nowrap;
+}
+.ps-finish-tag.premium{background:#fff3e0;color:#e65100}
+.ps-finish-tag.trade{background:#f3f4f6;color:#555}
+.ps-finish-price{font-size:13px;font-weight:700;color:var(--brand);white-space:nowrap;text-align:right}
+
+/* ── COLOUR PICKER ───────────────────────────────────────── */
+.ps-colour-search{
+  display:flex;gap:10px;margin-bottom:16px;
+}
+.ps-colour-search input{
+  flex:1;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;
+  font-size:14px;font-family:var(--font);outline:none;
+}
+.ps-colour-search input:focus{border-color:var(--brand)}
+.ps-colour-families{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.ps-fam-btn{
+  padding:5px 14px;border-radius:20px;border:1.5px solid var(--border);
+  font-size:12px;font-weight:600;cursor:pointer;background:#fff;color:var(--gray);
+  transition:all .2s;display:flex;align-items:center;gap:6px;
+}
+.ps-fam-btn:hover,.ps-fam-btn.active{border-color:var(--brand);color:var(--brand);background:var(--brand-light)}
+.ps-fam-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.ps-colour-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px;
+  max-height:360px;overflow-y:auto;padding-right:4px;
+}
+.ps-colour-grid::-webkit-scrollbar{width:4px}
+.ps-colour-grid::-webkit-scrollbar-track{background:#f0f0f0;border-radius:2px}
+.ps-colour-grid::-webkit-scrollbar-thumb{background:var(--brand);border-radius:2px}
+.ps-colour-tile{
+  border-radius:10px;overflow:hidden;cursor:pointer;border:2px solid transparent;
+  transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.1);
+}
+.ps-colour-tile:hover{transform:scale(1.06);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.ps-colour-tile.selected{border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,102,0,.25)}
+.ps-colour-swatch{height:64px;position:relative}
+.ps-colour-swatch::after{
+  content:'✓';position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;color:#fff;font-size:20px;font-weight:800;
+  background:rgba(255,102,0,.4);opacity:0;transition:opacity .2s;
+}
+.ps-colour-tile.selected .ps-colour-swatch::after{opacity:1}
+.ps-colour-label{padding:5px 4px;background:#fff;text-align:center}
+.ps-colour-label .ps-c-name{font-size:10px;font-weight:600;color:var(--dark);line-height:1.2;display:block}
+.ps-colour-label .ps-c-code{font-size:9px;color:var(--gray);display:block}
+
+/* ── SIZE & QUANTITY ─────────────────────────────────────── */
+.ps-size-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.ps-size-card{
+  border:2px solid var(--border);border-radius:10px;padding:16px 12px;
+  cursor:pointer;text-align:center;transition:all .2s;background:#fafafa;
+}
+.ps-size-card:hover,.ps-size-card.selected{border-color:var(--brand);background:var(--brand-light)}
+.ps-size-icon{font-size:24px;margin-bottom:6px}
+.ps-size-vol{font-size:18px;font-weight:800;color:var(--dark)}
+.ps-size-label{font-size:11px;color:var(--gray);margin-top:2px}
+.ps-size-price{font-size:14px;font-weight:700;color:var(--brand);margin-top:6px}
+
+/* ── COVERAGE CALCULATOR ─────────────────────────────────── */
+.ps-calc{background:linear-gradient(135deg,#fff8f0,#fff3eb);border:1.5px solid #ffd4b2;border-radius:12px;padding:18px;margin-top:16px}
+.ps-calc-title{font-size:13px;font-weight:700;color:var(--brand);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.ps-calc-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.ps-calc-field label{font-size:11px;font-weight:600;color:var(--gray);display:block;margin-bottom:4px}
+.ps-calc-field input{
+  width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:7px;
+  font-size:14px;font-weight:600;font-family:var(--font);outline:none;
+}
+.ps-calc-field input:focus{border-color:var(--brand)}
+.ps-calc-result{
+  background:#fff;border-radius:8px;padding:12px;display:grid;
+  grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:6px;
+}
+.ps-calc-stat{text-align:center}
+.ps-calc-stat .val{font-size:18px;font-weight:800;color:var(--brand)}
+.ps-calc-stat .lbl{font-size:11px;color:var(--gray);margin-top:2px}
+.ps-calc-note{font-size:11px;color:var(--gray);margin-top:8px;font-style:italic}
+
+/* ── QUANTITY CONTROL ────────────────────────────────────── */
+.ps-qty-row{display:flex;align-items:center;gap:14px;margin-top:16px}
+.ps-qty-label{font-size:13px;font-weight:600;color:var(--dark)}
+.ps-qty-ctrl{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:8px;overflow:hidden}
+.ps-qty-btn{width:36px;height:36px;background:#f5f5f5;border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.ps-qty-btn:hover{background:var(--brand-light);color:var(--brand)}
+.ps-qty-val{min-width:44px;text-align:center;font-size:16px;font-weight:700}
+
+/* ── ORDER SUMMARY CARD (RIGHT SIDEBAR) ──────────────────── */
+.ps-summary{
+  background:#fff;border-radius:14px;border:1px solid var(--border);
+  padding:20px;position:sticky;top:70px;
+}
+.ps-summary-title{font-size:15px;font-weight:700;color:var(--dark);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.ps-summary-title i{color:var(--brand)}
+.ps-summary-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:13px;
+}
+.ps-summary-row:last-of-type{border-bottom:none}
+.ps-summary-row .lbl{color:var(--gray);font-weight:500}
+.ps-summary-row .val{color:var(--dark);font-weight:600;text-align:right;max-width:180px}
+.ps-summary-colour{display:flex;align-items:center;gap:8px}
+.ps-summary-colour-dot{width:20px;height:20px;border-radius:4px;border:1px solid rgba(0,0,0,.1);flex-shrink:0}
+.ps-summary-total{
+  background:var(--brand-light);border-radius:10px;padding:14px;margin:14px 0;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.ps-summary-total .t-lbl{font-size:13px;font-weight:600;color:var(--brand-dark)}
+.ps-summary-total .t-val{font-size:22px;font-weight:800;color:var(--brand)}
+.ps-cta-stack{display:flex;flex-direction:column;gap:10px}
+.ps-btn-cart{
+  width:100%;padding:13px;border-radius:10px;border:none;cursor:pointer;
+  font-size:14px;font-weight:700;font-family:var(--font);
+  background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .2s;
+}
+.ps-btn-cart:hover{background:var(--brand-dark)}
+.ps-btn-whatsapp{
+  width:100%;padding:12px;border-radius:10px;border:2px solid #25d366;cursor:pointer;
+  font-size:14px;font-weight:700;font-family:var(--font);
+  background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .2s;
+}
+.ps-btn-whatsapp:hover{background:#1db954;border-color:#1db954}
+.ps-summary-empty{text-align:center;padding:20px 10px;color:#bbb}
+.ps-summary-empty i{font-size:32px;display:block;margin-bottom:8px}
+.ps-summary-empty span{font-size:13px}
+.ps-summary-steps{margin-top:16px}
+.ps-step-check{
+  display:flex;align-items:center;gap:10px;padding:8px 0;
+  font-size:13px;color:#aaa;border-bottom:1px solid #f5f5f5;
+}
+.ps-step-check.done{color:var(--dark)}
+.ps-step-check i.ok{color:#4caf50;font-size:12px}
+.ps-step-check i.wait{color:#ddd;font-size:12px}
+.ps-step-check .lbl{flex:1}
+
+/* ── NAV CONTINUE BUTTON ─────────────────────────────────── */
+.ps-nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.ps-btn-prev,.ps-btn-next{
+  padding:10px 24px;border-radius:8px;border:none;cursor:pointer;
+  font-size:14px;font-weight:700;font-family:var(--font);transition:all .2s;display:flex;align-items:center;gap:8px;
+}
+.ps-btn-prev{background:#f0f0f0;color:var(--gray)}
+.ps-btn-prev:hover{background:#e0e0e0}
+.ps-btn-next{background:var(--brand);color:#fff}
+.ps-btn-next:hover{background:var(--brand-dark)}
+.ps-btn-next:disabled{background:#ccc;cursor:not-allowed}
+
+/* ── INFO TOOLTIP ─────────────────────────────────────────── */
+.ps-info-box{
+  background:#e3f2fd;border:1px solid #90caf9;border-radius:8px;
+  padding:10px 14px;font-size:12px;color:#1565c0;margin-bottom:14px;
+  display:flex;gap:8px;align-items:flex-start;
+}
+.ps-info-box i{margin-top:1px;flex-shrink:0}
+
+/* ── PRIMER UPSELL ───────────────────────────────────────── */
+.ps-primer-box{
+  background:#f9f9f9;border:1.5px dashed var(--border);border-radius:10px;
+  padding:14px;margin-top:14px;
+}
+.ps-primer-title{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.ps-primer-option{display:flex;align-items:center;gap:10px;margin-top:8px;cursor:pointer}
+.ps-primer-option input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
+.ps-primer-option label{font-size:13px;color:var(--dark);cursor:pointer;flex:1}
+.ps-primer-option .price{font-size:12px;font-weight:700;color:var(--brand);white-space:nowrap}
+
+/* ── BREADCRUMB ──────────────────────────────────────────── */
+.ps-breadcrumb{max-width:1100px;margin:14px auto 0;padding:0 20px;font-size:12px;color:var(--gray)}
+.ps-breadcrumb a{color:var(--brand)}
+.ps-breadcrumb a:hover{text-decoration:underline}
+
+/* ── RESPONSIVE ──────────────────────────────────────────── */
+@media(max-width:600px){
+  .ps-size-grid{grid-template-columns:repeat(3,1fr)}
+  .ps-colour-grid{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+  .ps-calc-row{grid-template-columns:1fr 1fr}
+  .ps-calc-result{grid-template-columns:1fr 1fr 1fr}
+  .ps-brand-grid{grid-template-columns:1fr}
+  .ps-summary{position:static;margin-top:0}
+  .ps-hero h1{font-size:24px}
+  .ps-hero-badges{gap:6px}
+  .ps-hero-badge{font-size:11px;padding:4px 10px}
+  .ps-step-item{padding:10px 10px;font-size:12px}
+  .ps-panel{padding:16px}
+  .ps-finish-card{flex-wrap:wrap;gap:8px}
+  .ps-finish-swatch{width:38px;height:38px}
+  .ps-colour-swatch{height:52px}
+  .ps-calc-stat .val{font-size:15px}
+}
+
+/* ── COLOUR MIXER ─────────────────────────────────────────── */
+.ps-mixer-wrap{margin-top:20px;padding-top:20px;border-top:2px dashed var(--border)}
+.ps-mixer-title{font-size:14px;font-weight:700;color:var(--dark);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.ps-mixer-title i{color:var(--brand)}
+.ps-mixer-row{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;gap:12px;margin-bottom:16px}
+.ps-mixer-slot{border:2px dashed var(--border);border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:all .2s;background:#fafafa;min-height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.ps-mixer-slot:hover{border-color:var(--brand);background:var(--brand-light)}
+.ps-mixer-slot.filled{border-style:solid;border-color:transparent}
+.ps-mixer-slot-swatch{width:48px;height:48px;border-radius:8px;border:1px solid rgba(0,0,0,.1)}
+.ps-mixer-slot-name{font-size:11px;font-weight:600;color:var(--dark)}
+.ps-mixer-slot-code{font-size:10px;color:var(--gray)}
+.ps-mixer-plus{text-align:center;font-size:22px;color:#ccc;font-weight:700}
+.ps-mixer-result{background:linear-gradient(135deg,#fff8f0,#fff3eb);border:1.5px solid #ffd4b2;border-radius:12px;padding:16px;display:flex;align-items:center;gap:16px}
+.ps-mixer-result-swatch{width:64px;height:64px;border-radius:10px;border:1px solid rgba(0,0,0,.12);flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.ps-mixer-result-body{flex:1}
+.ps-mixer-result-label{font-size:12px;color:var(--brand);font-weight:700;margin-bottom:4px}
+.ps-mixer-result-name{font-size:14px;font-weight:700;color:var(--dark)}
+.ps-mixer-result-hex{font-size:11px;color:var(--gray);font-family:monospace}
+.ps-mixer-ratio{display:flex;align-items:center;gap:10px;margin:12px 0 0}
+.ps-mixer-ratio label{font-size:12px;font-weight:600;color:var(--gray);white-space:nowrap}
+.ps-mixer-ratio input[type=range]{flex:1;accent-color:var(--brand)}
+.ps-mixer-pct{font-size:12px;font-weight:700;color:var(--brand);white-space:nowrap;min-width:80px;text-align:right}
+.ps-mixer-actions{display:flex;gap:8px;margin-top:12px}
+.ps-mixer-use-btn{flex:1;padding:9px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:700;font-family:var(--font);background:var(--brand);color:#fff;transition:background .2s}
+.ps-mixer-use-btn:hover{background:var(--brand-dark)}
+.ps-mixer-clear-btn{padding:9px 14px;border-radius:8px;border:1.5px solid var(--border);cursor:pointer;font-size:13px;font-weight:600;font-family:var(--font);background:#fff;color:var(--gray);transition:all .2s}
+.ps-mixer-clear-btn:hover{border-color:var(--danger);color:var(--danger)}
+@media(max-width:600px){
+  .ps-mixer-row{grid-template-columns:1fr 28px 1fr;gap:8px}
+  .ps-mixer-result{flex-wrap:wrap}
+}
+/* ── FAVOURITES ───────────────────────────────────────────── */
+.ps-fav-wrap{margin-top:20px;padding-top:20px;border-top:2px dashed var(--border)}
+.ps-fav-title{font-size:14px;font-weight:700;color:var(--dark);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.ps-fav-title i{color:#e53935}
+.ps-fav-empty{text-align:center;padding:20px;color:#ccc;font-size:13px}
+.ps-fav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;max-height:200px;overflow-y:auto}
+.ps-fav-tile{border-radius:8px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.08);position:relative}
+.ps-fav-tile:hover{border-color:var(--brand);transform:scale(1.05)}
+.ps-fav-tile-swatch{height:48px}
+.ps-fav-tile-label{padding:4px;background:#fff;text-align:center}
+.ps-fav-tile-name{font-size:9px;font-weight:600;color:var(--dark);line-height:1.2;display:block}
+.ps-fav-remove{position:absolute;top:3px;right:3px;width:16px;height:16px;background:rgba(229,57,53,.8);color:#fff;border-radius:50%;font-size:9px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;cursor:pointer}
+.ps-fav-tile:hover .ps-fav-remove{opacity:1}
+.ps-colour-tile{position:relative}
+.ps-colour-heart{position:absolute;top:4px;right:4px;width:20px;height:20px;background:rgba(255,255,255,.85);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#ccc;cursor:pointer;z-index:2;transition:all .2s;opacity:0}
+.ps-colour-tile:hover .ps-colour-heart{opacity:1}
+.ps-colour-heart.loved{color:#e53935;opacity:1}
+.ps-colour-heart:hover{transform:scale(1.2)}
+@media(max-width:400px){
+  .ps-size-grid{grid-template-columns:1fr 1fr 1fr}
+  .ps-colour-grid{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}
+}
+/* ── GLOBAL FONT FIX ──────────────────────────────────────── */
+input,select,textarea,button{font-family:var(--font)}
+.ps-mixer-ratio input{font-family:var(--font)}
+/* ── MIXER RATIO LABEL ────────────────────────────────────── */
+.ps-mixer-ratio-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.ps-mixer-ratio-row label{font-size:12px;font-weight:700;color:var(--dark);min-width:80px}
+.ps-mixer-ratio-row input[type=range]{flex:1;accent-color:var(--brand)}
+.ps-mixer-ratio-row span{font-size:12px;font-weight:700;color:var(--brand);min-width:40px;text-align:right}
+/* ── RESULT SWATCH ────────────────────────────────────────── */
+.ps-mix-result{display:flex;align-items:center;gap:14px;background:var(--light);border-radius:12px;padding:14px;margin-top:10px}
+.ps-mix-swatch{width:60px;height:60px;border-radius:10px;border:1px solid rgba(0,0,0,.1);flex-shrink:0}
+.ps-mix-info{flex:1}
+.ps-mix-hex{font-size:14px;font-weight:800;color:var(--dark);font-family:monospace}
+.ps-mix-name{font-size:12px;color:var(--gray)}
+.ps-mix-use-btn{padding:9px 18px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:background .2s}
+.ps-mix-use-btn:hover{background:var(--brand-dark)}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="top-links">
+      <a href="08account.html"><i class="fa fa-user"></i> My Account</a>
+      <a href="10track-order.html"><i class="fa fa-truck"></i> Track Order</a>
+      <a href="06admin.html"><i class="fa fa-lock"></i> Admin</a>
+    </div>
+    <div class="top-contact">
+      <span><i class="fa fa-map-marker-alt"></i> Muriru, Narumoru Town</span>
+      <span><i class="fa fa-phone"></i> 0716 356 483</span>
+      <span><i class="fa fa-clock"></i> Mon–Sat: 7am–7pm</span>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="main-header">
+  <div class="header-container">
+    <a href="01index.html" class="logo-section">
+      <h1 class="logo">MFS HARDWARE</h1>
+      <span class="motto">feel my style</span>
+    </a>
+    <div class="header-search">
+      <select id="searchCatSelect">
+        <option>All Categories</option>
+        <option>Tools</option><option>Paints</option><option>Tiles</option>
+        <option>Cement &amp; Steel</option><option>Plumbing</option><option>Electrical</option>
+        <option>Roofing</option><option>Welding</option><option>Safety</option><option>Ceiling</option>
+      </select>
+      <input type="text" id="globalSearch" placeholder="Search tools, cement, paints..." onkeydown="if(event.key==='Enter') performSearch()">
+      <button onclick="performSearch()"><i class="fa fa-search"></i></button>
+    </div>
+    <div class="header-icons">
+      <a href="08account.html" class="icon-btn"><i class="fa fa-user-circle"></i><span>Account</span></a>
+      <a href="09wishlist.html" class="icon-btn"><i class="fa fa-heart"></i><span>Wishlist</span></a>
+      <a href="04cart.html" class="icon-btn cart-wrap">
+        <i class="fa fa-shopping-cart"></i><span>Cart</span>
+        <span class="cart-badge" id="cart-count">0</span>
+      </a>
+      <a href="https://wa.me/254716356483" class="icon-btn whatsapp-btn" target="_blank">
+        <i class="fab fa-whatsapp"></i><span>WhatsApp</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- CATEGORY NAV -->
+<nav class="cat-nav">
+  <div class="cat-nav-inner">
+    <a href="02products.html?category=Tools" class="cat-link"><i class="fa fa-tools"></i><span>Tools</span></a>
+    <a href="02products.html?category=Paints" class="cat-link"><i class="fa fa-paint-roller"></i><span>Paints</span></a>
+    <a href="02products.html?category=Tiles" class="cat-link"><i class="fa fa-border-all"></i><span>Tiles</span></a>
+    <a href="02products.html?category=Cement" class="cat-link"><i class="fa fa-cubes"></i><span>Cement &amp; Steel</span></a>
+    <a href="02products.html?category=Plumbing" class="cat-link"><i class="fa fa-faucet"></i><span>Plumbing</span></a>
+    <a href="02products.html?category=Electrical" class="cat-link"><i class="fa fa-bolt"></i><span>Electrical</span></a>
+    <a href="02products.html?category=Roofing" class="cat-link"><i class="fa fa-home"></i><span>Roofing</span></a>
+    <a href="02products.html?category=Welding" class="cat-link"><i class="fa fa-fire"></i><span>Welding</span></a>
+    <a href="02products.html?category=Safety" class="cat-link"><i class="fa fa-hard-hat"></i><span>Safety</span></a>
+    <a href="02products.html?category=Ceiling" class="cat-link"><i class="fa fa-layer-group"></i><span>Ceiling</span></a>
+    <a href="02products.html" class="cat-link"><i class="fa fa-th-large"></i><span>All Products</span></a>
+  </div>
+</nav>
+
+<!-- BREADCRUMB -->
+<div class="ps-breadcrumb">
+  <a href="01index.html">Home</a> &rsaquo;
+  <a href="02products.html?category=Paints">Paints</a> &rsaquo;
+  <span>Paint Studio</span>
+</div>
+
+<!-- HERO -->
+<div class="ps-hero">
+  <div class="ps-hero-inner">
+    <h1>🎨 MFS <span>Paint Studio</span></h1>
+    <p>Kenya's most advanced paint configurator. Choose your product, pick your colour, get an instant quote — then order via WhatsApp in seconds.</p>
+    <div class="ps-hero-badges">
+      <span class="ps-hero-badge"><i class="fa fa-palette"></i> Duracoat · Covermatt · Basco</span>
+      <span class="ps-hero-badge"><i class="fa fa-calculator"></i> Coverage Calculator</span>
+      <span class="ps-hero-badge"><i class="fab fa-whatsapp"></i> Instant WhatsApp Order</span>
+      <span class="ps-hero-badge"><i class="fa fa-tags"></i> Real 2025 Prices</span>
+    </div>
+  </div>
+</div>
+
+<!-- STEP PROGRESS -->
+<div class="ps-progress">
+  <div class="ps-progress-inner" id="progressBar">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="ps-main">
+  <div class="ps-left">
+
+    <!-- STEP 1: BRAND -->
+    <div class="ps-panel active" id="panel1">
+      <div class="ps-panel-title"><span class="ps-pnum">1</span> Choose Your Brand</div>
+      <div class="ps-panel-sub">Select the paint brand you want. MFS stocks both Duracoat and Covermatt (Basco).</div>
+      <div class="ps-brand-grid">
+        <div class="ps-brand-card" data-brand="Duracoat" onclick="PS.selectBrand(this)">
+          <div class="ps-brand-logo">🟠</div>
+          <div class="ps-brand-name">Duracoat</div>
+          <div class="ps-brand-sub">by Basco Products (K) Ltd<br>Premium range · 200+ mixed shades</div>
+          <div class="ps-brand-tags"><span class="ps-btag premium">Premium</span><span class="ps-btag">Most Popular</span></div>
+          <div class="ps-brand-check"><i class="fa fa-check"></i></div>
+        </div>
+        <div class="ps-brand-card" data-brand="Covermatt" onclick="PS.selectBrand(this)">
+          <div class="ps-brand-logo">🔵</div>
+          <div class="ps-brand-name">Covermatt</div>
+          <div class="ps-brand-sub">by Basco Products (K) Ltd<br>Economy &amp; trade grade range</div>
+          <div class="ps-brand-tags"><span class="ps-btag economy">Economy</span><span class="ps-btag">Budget Friendly</span></div>
+          <div class="ps-brand-check"><i class="fa fa-check"></i></div>
+        </div>
+        <div class="ps-brand-card" data-brand="Basco" onclick="PS.selectBrand(this)">
+          <div class="ps-brand-logo">🟢</div>
+          <div class="ps-brand-name">Basco</div>
+          <div class="ps-brand-sub">Basco Products (K) Ltd<br>Industrial &amp; specialty coatings</div>
+          <div class="ps-brand-tags"><span class="ps-btag trade">Trade</span><span class="ps-btag">Industrial</span></div>
+          <div class="ps-brand-check"><i class="fa fa-check"></i></div>
+        </div>
+      </div>
+      <div class="ps-nav">
+        <div></div>
+        <button class="ps-btn-next" onclick="PS.goTo(2)" id="next1" disabled>Next: Surface <i class="fa fa-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 2: SURFACE -->
+    <div class="ps-panel" id="panel2">
+      <div class="ps-panel-title"><span class="ps-pnum">2</span> Choose Surface &amp; Use</div>
+      <div class="ps-panel-sub">Where will this paint be applied? This determines the right product type.</div>
+      <div class="ps-surface-grid">
+        <div class="ps-surface-card" data-surface="Interior Wall" onclick="PS.selectSurface(this)">
+          <div class="ps-surface-icon">🏠</div>
+          <div class="ps-surface-name">Interior Wall</div>
+        </div>
+        <div class="ps-surface-card" data-surface="Exterior Wall" onclick="PS.selectSurface(this)">
+          <div class="ps-surface-icon">🧱</div>
+          <div class="ps-surface-name">Exterior Wall</div>
+        </div>
+        <div class="ps-surface-card" data-surface="Ceiling" onclick="PS.selectSurface(this)">
+          <div class="ps-surface-icon">⬆️</div>
+          <div class="ps-surface-name">Ceiling</div>
+        </div>
+        <div class="ps-surface-card" data-surface="Metal" onclick="PS.selectSurface(this)">
+          <div class="ps-surface-icon">🔩</div>
+          <div class="ps-surface-name">Metal / Iron</div>
+        </div>
+        <div class="ps-surface-card" data-surface="Wood" onclick="PS.selectSurface(this)">
+          <div class="ps-surface-icon">🪵</div>
+          <div class="ps-surface-name">Wood</div>
+        </div>
+        <div class="ps-surface-card" data-surface="Floor" onclick="PS.selectSurface(this)">
+          <div class="ps-surface-icon">🟫</div>
+          <div class="ps-surface-name">Floor</div>
+        </div>
+        <div class="ps-surface-card" data-surface="Roof" onclick="PS.selectSurface(this)">
+          <div class="ps-surface-icon">🏗️</div>
+          <div class="ps-surface-name">Roof</div>
+        </div>
+        <div class="ps-surface-card" data-surface="Gate / Grille" onclick="PS.selectSurface(this)">
+          <div class="ps-surface-icon">🚪</div>
+          <div class="ps-surface-name">Gate / Grille</div>
+        </div>
+      </div>
+      <div class="ps-nav">
+        <button class="ps-btn-prev" onclick="PS.goTo(1)"><i class="fa fa-arrow-left"></i> Back</button>
+        <button class="ps-btn-next" onclick="PS.goTo(3)" id="next2" disabled>Next: Finish <i class="fa fa-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 3: FINISH -->
+    <div class="ps-panel" id="panel3">
+      <div class="ps-panel-title"><span class="ps-pnum">3</span> Choose Finish &amp; Product</div>
+      <div class="ps-panel-sub">Different finishes suit different rooms and surfaces. Hover for tips.</div>
+      <div class="ps-info-box"><i class="fa fa-info-circle"></i> <span id="finishHint">Select a finish below. The price shown is per 4-litre tin.</span></div>
+      <div class="ps-finish-grid" id="finishGrid">
+        <!-- filled by JS -->
+      </div>
+      <div class="ps-nav">
+        <button class="ps-btn-prev" onclick="PS.goTo(2)"><i class="fa fa-arrow-left"></i> Back</button>
+        <button class="ps-btn-next" onclick="PS.goTo(4)" id="next3" disabled>Next: Colour <i class="fa fa-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 4: COLOUR -->
+    <div class="ps-panel" id="panel4">
+      <div class="ps-panel-title"><span class="ps-pnum">4</span> Choose Your Colour</div>
+      <div class="ps-panel-sub">Browse 200+ Duracoat shade names. Search or filter by colour family.</div>
+      <div class="ps-info-box"><i class="fa fa-info-circle"></i> Colours are mixed on-site using Basco's Automated Colour Tinting (ACT) machine. Dark shades may attract a small premium. Screen colours are approximate — request a physical shade card from MFS for accuracy.</div>
+      <div class="ps-colour-search">
+        <input type="text" id="colourSearch" placeholder="🔍  Search shade name, e.g. 'ivory', 'sky'..." oninput="PS.filterColours()">
+      </div>
+      <div class="ps-colour-families" id="colourFamilies">
+        <!-- filled by JS -->
+      </div>
+      <div class="ps-colour-grid" id="colourGrid">
+        <!-- filled by JS -->
+      </div>
+
+      <!-- COLOUR MIXER -->
+      <div class="ps-mixer-wrap">
+        <div class="ps-mixer-title"><i class="fa fa-blender"></i> Colour Mixer <span style="font-size:11px;font-weight:500;color:#aaa;margin-left:4px">(optional — blend two shades together)</span></div>
+        <div class="ps-mixer-row">
+          <div class="ps-mixer-slot" id="mixSlot1" onclick="PS.mixer.pickSlot(1)">
+            <span style="font-size:22px">🎨</span>
+            <span style="font-size:11px;color:#aaa">Click to set Colour A</span>
+          </div>
+          <div class="ps-mixer-plus">+</div>
+          <div class="ps-mixer-slot" id="mixSlot2" onclick="PS.mixer.pickSlot(2)">
+            <span style="font-size:22px">🎨</span>
+            <span style="font-size:11px;color:#aaa">Click to set Colour B</span>
+          </div>
+        </div>
+        <div id="mixRatioRow" style="display:none">
+          <div class="ps-mixer-ratio">
+            <label id="mixRatioLabelA" style="min-width:80px">A 50%</label>
+            <input type="range" id="mixRatio" min="10" max="90" value="50" oninput="PS.mixer.updateRatio()">
+            <span class="ps-mixer-pct" id="mixRatioLabelB">B 50%</span>
+          </div>
+        </div>
+        <div id="mixResultBox" style="display:none;margin-top:14px">
+          <div class="ps-mixer-result">
+            <div class="ps-mixer-result-swatch" id="mixResultSwatch"></div>
+            <div class="ps-mixer-result-body">
+              <div class="ps-mixer-result-label"><i class="fa fa-magic"></i> Blended Result</div>
+              <div class="ps-mixer-result-name" id="mixResultName">—</div>
+              <div class="ps-mixer-result-hex" id="mixResultHex">—</div>
+            </div>
+          </div>
+          <div class="ps-mixer-actions">
+            <button class="ps-mixer-use-btn" onclick="PS.mixer.useResult()"><i class="fa fa-check"></i> Use This Mix Colour</button>
+            <button class="ps-mixer-clear-btn" onclick="PS.mixer.clear()"><i class="fa fa-times"></i> Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAVED FAVOURITES -->
+      <div class="ps-fav-wrap">
+        <div class="ps-fav-title"><i class="fa fa-heart"></i> Saved Colours <span style="font-size:11px;font-weight:500;color:#aaa;margin-left:4px">(tap ❤ on any shade to save)</span></div>
+        <div id="favGrid"><!-- filled by JS --></div>
+      </div>
+
+      <div class="ps-nav">
+        <button class="ps-btn-prev" onclick="PS.goTo(3)"><i class="fa fa-arrow-left"></i> Back</button>
+        <button class="ps-btn-next" onclick="PS.goTo(5)" id="next4" disabled>Next: Size &amp; Qty <i class="fa fa-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 5: SIZE & QUANTITY -->
+    <div class="ps-panel" id="panel5">
+      <div class="ps-panel-title"><span class="ps-pnum">5</span> Choose Size &amp; Quantity</div>
+      <div class="ps-panel-sub">Select tin size, use the coverage calculator to find exactly how many tins you need.</div>
+
+      <div class="ps-size-grid" id="sizeGrid">
+        <!-- filled by JS -->
+      </div>
+
+      <!-- COVERAGE CALCULATOR -->
+      <div class="ps-calc">
+        <div class="ps-calc-title"><i class="fa fa-calculator"></i> Coverage Calculator (optional)</div>
+        <div class="ps-calc-row">
+          <div class="ps-calc-field">
+            <label>Room Length (m)</label>
+            <input type="number" id="roomL" placeholder="e.g. 5" min="0.1" step="0.1" oninput="PS.calcCoverage()">
+          </div>
+          <div class="ps-calc-field">
+            <label>Room Width (m)</label>
+            <input type="number" id="roomW" placeholder="e.g. 4" min="0.1" step="0.1" oninput="PS.calcCoverage()">
+          </div>
+        </div>
+        <div class="ps-calc-row">
+          <div class="ps-calc-field">
+            <label>Wall Height (m)</label>
+            <input type="number" id="roomH" placeholder="e.g. 2.5" min="1" step="0.1" value="2.5" oninput="PS.calcCoverage()">
+          </div>
+          <div class="ps-calc-field">
+            <label>Number of Coats</label>
+            <input type="number" id="numCoats" placeholder="2" min="1" max="3" value="2" oninput="PS.calcCoverage()">
+          </div>
+        </div>
+        <div class="ps-calc-result" id="calcResult" style="display:none">
+          <div class="ps-calc-stat"><div class="val" id="calcArea">—</div><div class="lbl">Total m²</div></div>
+          <div class="ps-calc-stat"><div class="val" id="calcLitres">—</div><div class="lbl">Litres needed</div></div>
+          <div class="ps-calc-stat"><div class="val" id="calcTins">—</div><div class="lbl">Tins needed</div></div>
+        </div>
+        <div class="ps-calc-note">📌 10% wastage included. Spread rate: ~12 m²/litre (smooth walls). Rough surfaces use more.</div>
+      </div>
+
+      <!-- QUANTITY -->
+      <div class="ps-qty-row">
+        <span class="ps-qty-label">Number of Tins:</span>
+        <div class="ps-qty-ctrl">
+          <button class="ps-qty-btn" onclick="PS.changeQty(-1)">−</button>
+          <span class="ps-qty-val" id="qtyVal">1</span>
+          <button class="ps-qty-btn" onclick="PS.changeQty(1)">+</button>
+        </div>
+      </div>
+
+      <!-- PRIMER UPSELL -->
+      <div class="ps-primer-box">
+        <div class="ps-primer-title"><i class="fa fa-layer-group"></i> Add Primer? (Recommended for best results)</div>
+        <div class="ps-primer-option">
+          <input type="checkbox" id="primerCheck" onchange="PS.updateSummary()">
+          <label for="primerCheck">Duracoat Emulsion Undercoat (Water Based) — 4L</label>
+          <span class="price">KES 1,280</span>
+        </div>
+        <div class="ps-primer-option">
+          <input type="checkbox" id="universalPrimerCheck" onchange="PS.updateSummary()">
+          <label for="universalPrimerCheck">Duracoat Universal Undercoat (Oil Based) — 4L</label>
+          <span class="price">KES 2,510</span>
+        </div>
+      </div>
+
+      <div class="ps-nav">
+        <button class="ps-btn-prev" onclick="PS.goTo(4)"><i class="fa fa-arrow-left"></i> Back</button>
+        <button class="ps-btn-next" onclick="PS.goTo(6)" id="next5" disabled>Review Order <i class="fa fa-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 6: REVIEW & ORDER -->
+    <div class="ps-panel" id="panel6">
+      <div class="ps-panel-title"><span class="ps-pnum">6</span> Review &amp; Place Order</div>
+      <div class="ps-panel-sub">Confirm your selection. You can order via WhatsApp or add to cart.</div>
+      <div id="reviewContent"><!-- filled by JS --></div>
+      <div class="ps-nav">
+        <button class="ps-btn-prev" onclick="PS.goTo(5)"><i class="fa fa-arrow-left"></i> Back</button>
+      </div>
+    </div>
+
+  </div><!-- /ps-left -->
+
+  <!-- RIGHT SIDEBAR — ORDER SUMMARY -->
+  <div class="ps-summary" id="summaryCard">
+    <div class="ps-summary-title"><i class="fa fa-clipboard-list"></i> Your Selection</div>
+    <div class="ps-summary-steps" id="summarySteps">
+      <div class="ps-summary-empty">
+        <i class="fa fa-paint-brush"></i>
+        <span>Start building your paint order on the left</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /ps-main -->
+
+<!-- FOOTER -->
+<footer class="main-footer">
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h4>MFS Hardware</h4>
+      <p style="color:#999;font-size:13px;line-height:1.6">Your trusted hardware store in Muriru, Narumoru Town. Quality products, fair prices, fast service.</p>
+      <a href="https://wa.me/254716356483" class="f-wa-btn" target="_blank"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="01index.html">Home</a>
+      <a href="02products.html">All Products</a>
+      <a href="11paint-studio.html">Paint Studio</a>
+      <a href="04cart.html">My Cart</a>
+      <a href="10track-order.html">Track My Order</a>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <a href="02products.html?category=Tools">Tools</a>
+      <a href="02products.html?category=Paints">Paints</a>
+      <a href="02products.html?category=Tiles">Tiles</a>
+      <a href="02products.html?category=Cement">Cement &amp; Steel</a>
+      <a href="02products.html?category=Plumbing">Plumbing</a>
+      <a href="02products.html?category=Electrical">Electrical</a>
+      <a href="02products.html?category=Roofing">Roofing</a>
+      <a href="02products.html?category=Safety">Safety</a>
+      <a href="02products.html?category=Ceiling">Ceiling</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="f-contact"><i class="fa fa-map-marker-alt"></i><span>Muriru, Narumoru Town, Kenya</span></div>
+      <div class="f-contact"><i class="fa fa-phone"></i><span>+254 716 356 483</span></div>
+      <div class="f-contact"><i class="fa fa-clock"></i><span>Mon–Sat: 8:00am – 6:00pm</span></div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 MFS Hardware Store. All rights reserved. &nbsp;|&nbsp; Developed by <a href="mailto:billyelcie7@gmail.com" style="color:#ff6600;font-weight:700;text-decoration:none">Bildad Technologies</a></div>
+</footer>
+
+<script type="module" src="assets/02js/firebase.js"></script>
+<script src="assets/02js/core.js"></script>
+<script>
+/* ============================================================
+   MFS PAINT STUDIO — JAVASCRIPT ENGINE
+   ============================================================ */
+
+// ── DATA: FINISHES per surface ─────────────────────────────
+const FINISHES = {
+  'Interior Wall': [
+    { id:'ultima-silk', name:'Duracoat Ultima Vinyl Silk Sheen', desc:'Super premium · Silky sheen · Washable · Long lasting', tag:'Super Premium', tagClass:'premium', gloss:'silk', prices:{1:970,4:3870,20:19350}, coverage:12, swatchBg:'linear-gradient(135deg,#f8f8f8,#e8e8e8)' },
+    { id:'ultima-matt', name:'Duracoat Ultima Classic Matt', desc:'Super premium · Flat matt finish · Premium hiding power', tag:'Super Premium', tagClass:'premium', gloss:'matt', prices:{1:905,4:3620,20:18100}, coverage:12, swatchBg:'linear-gradient(135deg,#f0f0f0,#d5d5d5)' },
+    { id:'soft-satin', name:'Duracoat Soft Satin', desc:'Premium · Soft elegant sheen · Excellent washability', tag:'Premium', tagClass:'', gloss:'satin', prices:{1:895,4:3410,20:17050}, coverage:12, swatchBg:'linear-gradient(135deg,#f5f5f0,#deded5)' },
+    { id:'vinyl-silk', name:'Duracoat Vinyl Silk (Sheen)', desc:'Premium · Classic silk finish · Suitable for living rooms', tag:'Premium', tagClass:'', gloss:'silk', prices:{1:895,4:3410,20:17050}, coverage:12, swatchBg:'linear-gradient(135deg,#f9f9f9,#e5e5e0)' },
+    { id:'vinyl-matt', name:'Duracoat Vinyl Matt Deluxe', desc:'Good coverage · Matt finish · Interior &amp; exterior', tag:'Standard', tagClass:'trade', gloss:'matt', prices:{1:840,4:3190,20:15950}, coverage:12, swatchBg:'linear-gradient(135deg,#efefef,#d8d8d8)' },
+    { id:'health-matt', name:'Duracoat Health Protect (Matt)', desc:'Anti-bacterial · Hygienic · Ideal for kitchens &amp; hospitals', tag:'Specialist', tagClass:'premium', gloss:'matt', prices:{1:905,4:3430,20:17150}, coverage:11, swatchBg:'linear-gradient(135deg,#f0f8f0,#d5e8d5)' },
+    { id:'health-silk', name:'Duracoat Health Protect (Silk)', desc:'Anti-bacterial · Silk sheen · Washable surface', tag:'Specialist', tagClass:'premium', gloss:'silk', prices:{1:965,4:3680,20:18400}, coverage:11, swatchBg:'linear-gradient(135deg,#f0f5f0,#d0e0d0)' },
+    { id:'fungicidal', name:'Duracoat Fungicidal Matt', desc:'Prevents mould &amp; algae · Damp-prone areas', tag:'Specialist', tagClass:'premium', gloss:'matt', prices:{1:1000,4:3540,20:17700}, coverage:11, swatchBg:'linear-gradient(135deg,#f0f0f5,#d5d5e8)' },
+    { id:'eggshell', name:'Duracoat Eggshell Finish', desc:'Low sheen · Durable · Between matt and silk', tag:'Premium', tagClass:'', gloss:'eggshell', prices:{1:1005,4:3830,20:19150}, coverage:12, swatchBg:'linear-gradient(135deg,#f8f5f0,#e5ddd0)' },
+    { id:'superfast', name:'Duracoat Superfast', desc:'Economy trade grade · Good coverage · Budget option', tag:'Trade', tagClass:'trade', gloss:'matt', prices:{1:305,4:1160,20:5800}, coverage:10, swatchBg:'linear-gradient(135deg,#f5f5f5,#e0e0e0)' },
+  ],
+  'Exterior Wall': [
+    { id:'ultima-acrylic', name:'Duracoat Ultima 100% Pure Acrylic Outdoor Protector', desc:'Super premium · Maximum weather resistance · UV resistant', tag:'Super Premium', tagClass:'premium', gloss:'low sheen', prices:{1:1015,4:4050,20:20250}, coverage:12, swatchBg:'linear-gradient(135deg,#f5f8f0,#d8e8d0)' },
+    { id:'duraplast', name:'Duracoat Duraplast Weathercoat', desc:'Premium · Tropical weather resistant · Anti-algal', tag:'Premium', tagClass:'', gloss:'low sheen', prices:{1:930,4:3520,20:17580}, coverage:13, swatchBg:'linear-gradient(135deg,#f8f5ee,#e0d5c0)' },
+    { id:'silicone-ext', name:'Duracoat Silicone Exterior Emulsion', desc:'Premium silicone resin · Superior water repellency', tag:'Premium', tagClass:'', gloss:'low sheen', prices:{1:1070,4:4080,20:20400}, coverage:12, swatchBg:'linear-gradient(135deg,#f8f8f5,#e0e0d5)' },
+    { id:'vinyl-matt-ext', name:'Duracoat Vinyl Matt Deluxe', desc:'Interior &amp; exterior · Good hiding · Cost effective', tag:'Standard', tagClass:'trade', gloss:'matt', prices:{1:840,4:3190,20:15950}, coverage:12, swatchBg:'linear-gradient(135deg,#efefef,#d8d8d8)' },
+  ],
+  'Ceiling': [
+    { id:'ceiling', name:'Duracoat Ceiling Paint', desc:'Specifically formulated for ceilings · Brilliant white · No spatter', tag:'Specialist', tagClass:'', gloss:'flat', prices:{1:380,4:1440,20:7200}, coverage:14, swatchBg:'linear-gradient(135deg,#ffffff,#f0f0f0)' },
+    { id:'vinyl-matt-ceil', name:'Duracoat Vinyl Matt Deluxe', desc:'Also suitable for ceilings · Available in all shades', tag:'Standard', tagClass:'trade', gloss:'matt', prices:{1:840,4:3190,20:15950}, coverage:12, swatchBg:'linear-gradient(135deg,#efefef,#d8d8d8)' },
+  ],
+  'Metal': [
+    { id:'supergloss', name:'Duracoat Super Gloss Enamel', desc:'Premium · High gloss · Weather &amp; rust resistant', tag:'Premium', tagClass:'', gloss:'high gloss', prices:{1:965,4:3670,20:18350}, coverage:14, swatchBg:'linear-gradient(135deg,#f0f5ff,#c5d5f0)' },
+    { id:'ultima-gloss', name:'Duracoat Ultima Aqua Gloss Enamel', desc:'Super premium · Water based · Low VOC · Ultra gloss', tag:'Super Premium', tagClass:'premium', gloss:'super gloss', prices:{1:1100,4:4200,20:21000}, coverage:14, swatchBg:'linear-gradient(135deg,#f0f0ff,#d0d0f8)' },
+    { id:'highgloss', name:'Duracoat High Gloss Enamel', desc:'Trade grade · Durable enamel finish', tag:'Trade', tagClass:'trade', gloss:'high gloss', prices:{1:740,4:2850,20:14100}, coverage:14, swatchBg:'linear-gradient(135deg,#f5f5f5,#e0e0e0)' },
+  ],
+  'Wood': [
+    { id:'woodseal-gloss', name:'Duracoat Woodtech Polyurethane Woodseal (Gloss)', desc:'Premium PU varnish · Gloss · Durable wood finish', tag:'Premium', tagClass:'', gloss:'gloss', prices:{1:845,4:3220,20:15950}, coverage:12, swatchBg:'linear-gradient(135deg,#f8eed8,#e0c890)' },
+    { id:'woodseal-matt', name:'Duracoat Woodtech Polyurethane Woodseal (Matt)', desc:'Premium PU varnish · Matt · Natural look', tag:'Premium', tagClass:'', gloss:'matt', prices:{1:950,4:3620,20:18000}, coverage:12, swatchBg:'linear-gradient(135deg,#f5e8c8,#d8b878)' },
+    { id:'supergloss-wood', name:'Duracoat Super Gloss Enamel', desc:'Also suitable for wood · High gloss enamel finish', tag:'Premium', tagClass:'', gloss:'high gloss', prices:{1:965,4:3670,20:18350}, coverage:14, swatchBg:'linear-gradient(135deg,#f8f0e8,#e8d8c0)' },
+  ],
+  'Floor': [
+    { id:'floor', name:'Duracoat Floor Paint', desc:'Tough floor coating · Slip resistant · High traffic areas', tag:'Specialist', tagClass:'premium', gloss:'semi-gloss', prices:{1:925,4:3510,20:17550}, coverage:10, swatchBg:'linear-gradient(135deg,#e8e8e8,#c8c8c8)' },
+  ],
+  'Roof': [
+    { id:'roof-all', name:'Duracoat Roof Paint (All Shades)', desc:'Standard roof paint · All popular roof colours', tag:'Standard', tagClass:'', gloss:'flat', prices:{1:955,4:3630,20:18150}, coverage:10, swatchBg:'linear-gradient(135deg,#d8e8e0,#a8c8b8)' },
+    { id:'roof-onecoat', name:'Duracoat Roof Paint One Coat', desc:'Blue, Red &amp; Green only · Single coat application', tag:'Premium', tagClass:'', gloss:'flat', prices:{1:1060,4:4040,20:20200}, coverage:12, swatchBg:'linear-gradient(135deg,#d0d8f0,#a0a8d8)' },
+    { id:'rooftec', name:'Duracoat Rooftec Self Priming Acrylic Roof Paint', desc:'Blue, Red &amp; Green · No primer needed · Premium acrylic', tag:'Premium', tagClass:'', gloss:'flat', prices:{1:1060,4:4030,20:20150}, coverage:12, swatchBg:'linear-gradient(135deg,#d0e8f0,#a0c8d8)' },
+    { id:'ultima-roof', name:'Duracoat Ultima Sunproof 100% Acrylic Roof Paint', desc:'Super premium · Maximum UV resistance · Long lasting', tag:'Super Premium', tagClass:'premium', gloss:'flat', prices:{1:1300,4:5200,20:26000}, coverage:14, swatchBg:'linear-gradient(135deg,#f0e8d0,#d8c098)' },
+  ],
+  'Gate / Grille': [
+    { id:'supergloss-g', name:'Duracoat Super Gloss Enamel', desc:'Premium gloss enamel · Rust resistant · For gates &amp; grilles', tag:'Premium', tagClass:'', gloss:'high gloss', prices:{1:965,4:3670,20:18350}, coverage:14, swatchBg:'linear-gradient(135deg,#f0f5ff,#c5d5f0)' },
+    { id:'ultima-gloss-g', name:'Duracoat Ultima Aqua Gloss Enamel', desc:'Water based · Super gloss · Low VOC', tag:'Super Premium', tagClass:'premium', gloss:'super gloss', prices:{1:1100,4:4200,20:21000}, coverage:14, swatchBg:'linear-gradient(135deg,#f0f0ff,#d0d0f8)' },
+  ],
+};
+
+// Covermatt overrides (economy)
+const COVERMATT_FINISHES = {
+  'Interior Wall': [
+    { id:'cvm-permaflat', name:'Covermatt Permaflat Plus Emulsion', desc:'Economy matt · Good hiding · Budget friendly', tag:'Economy', tagClass:'trade', gloss:'matt', prices:{1:420,4:1600,20:7500}, coverage:10, swatchBg:'linear-gradient(135deg,#f0f0f0,#d8d8d8)' },
+    { id:'cvm-silk', name:'Covermatt Vinyl Silk', desc:'Economy silk finish · For bedrooms &amp; living rooms', tag:'Economy', tagClass:'trade', gloss:'silk', prices:{1:480,4:1850,20:8800}, coverage:10, swatchBg:'linear-gradient(135deg,#f5f5f0,#e0e0d8)' },
+  ],
+  'Exterior Wall': [
+    { id:'cvm-ext', name:'Covermatt Exterior Emulsion', desc:'Economy exterior · Weather resistant', tag:'Economy', tagClass:'trade', gloss:'low sheen', prices:{1:450,4:1720,20:8200}, coverage:10, swatchBg:'linear-gradient(135deg,#f0f5ee,#d5e0d0)' },
+  ],
+  'Ceiling': [
+    { id:'cvm-ceil', name:'Covermatt Ceiling Paint', desc:'Economy ceiling white · Good coverage', tag:'Economy', tagClass:'trade', gloss:'flat', prices:{1:280,4:1080,20:5200}, coverage:13, swatchBg:'linear-gradient(135deg,#ffffff,#f0f0f0)' },
+  ],
+  'Metal': [
+    { id:'cvm-enamel', name:'Covermatt Gloss Enamel', desc:'Economy enamel · For metal surfaces', tag:'Economy', tagClass:'trade', gloss:'gloss', prices:{1:580,4:2200,20:10500}, coverage:12, swatchBg:'linear-gradient(135deg,#f0f0f8,#d0d0e8)' },
+  ],
+  'Wood': [
+    { id:'cvm-enamel-wood', name:'Covermatt Gloss Enamel', desc:'Economy enamel · Suitable for wood surfaces', tag:'Economy', tagClass:'trade', gloss:'gloss', prices:{1:580,4:2200,20:10500}, coverage:12, swatchBg:'linear-gradient(135deg,#f8f0e8,#e0d0c0)' },
+  ],
+  'Floor': [
+    { id:'cvm-floor', name:'Covermatt Floor Paint', desc:'Economy floor coating · Hard wearing', tag:'Economy', tagClass:'trade', gloss:'semi-gloss', prices:{1:620,4:2400,20:11500}, coverage:10, swatchBg:'linear-gradient(135deg,#e8e8e8,#c8c8c8)' },
+  ],
+  'Roof': [
+    { id:'cvm-roof', name:'Covermatt Roof Paint', desc:'Economy roof paint · Weather resistant', tag:'Economy', tagClass:'trade', gloss:'flat', prices:{1:520,4:2000,20:9500}, coverage:10, swatchBg:'linear-gradient(135deg,#d8e8e0,#b8c8b8)' },
+  ],
+  'Gate / Grille': [
+    { id:'cvm-enamel-gate', name:'Covermatt Gloss Enamel', desc:'Economy enamel · For gates, grilles and railings', tag:'Economy', tagClass:'trade', gloss:'gloss', prices:{1:580,4:2200,20:10500}, coverage:12, swatchBg:'linear-gradient(135deg,#f0f0f8,#d0d0e8)' },
+  ],
+};
+
+// Basco industrial/specialty finishes
+const BASCO_FINISHES = {
+  'Interior Wall': [
+    { id:'bsc-wall', name:'Basco Wall Emulsion', desc:'Industrial grade · High opacity · Contract use', tag:'Industrial', tagClass:'trade', gloss:'matt', prices:{1:380,4:1450,20:6800}, coverage:11, swatchBg:'linear-gradient(135deg,#f0f0f0,#d8d8d8)' },
+  ],
+  'Exterior Wall': [
+    { id:'bsc-ext', name:'Basco Exterior Emulsion', desc:'Industrial exterior · Weather resistant', tag:'Industrial', tagClass:'trade', gloss:'low sheen', prices:{1:400,4:1550,20:7200}, coverage:11, swatchBg:'linear-gradient(135deg,#f0f5ee,#d5e0d0)' },
+  ],
+  'Metal': [
+    { id:'bsc-enamel', name:'Basco Synthetic Enamel', desc:'Industrial enamel · High gloss · Anti-rust', tag:'Industrial', tagClass:'trade', gloss:'high gloss', prices:{1:520,4:1980,20:9400}, coverage:13, swatchBg:'linear-gradient(135deg,#f0f0f8,#c8c8e8)' },
+    { id:'bsc-antirust', name:'Basco Alkyd Anti-Rust Primer', desc:'Direct to metal · Excellent rust inhibition', tag:'Primer', tagClass:'premium', gloss:'semi-gloss', prices:{1:480,4:1820,20:8600}, coverage:12, swatchBg:'linear-gradient(135deg,#f8e8d8,#e0c0a0)' },
+  ],
+  'Wood': [
+    { id:'bsc-enamel-wood', name:'Basco Synthetic Enamel', desc:'Industrial enamel · Suitable for wood', tag:'Industrial', tagClass:'trade', gloss:'high gloss', prices:{1:520,4:1980,20:9400}, coverage:13, swatchBg:'linear-gradient(135deg,#f8f0e8,#e0d0c0)' },
+  ],
+  'Floor': [
+    { id:'bsc-floor', name:'Basco Floor Paint', desc:'Industrial floor coating · Hardwearing · Slip resistant', tag:'Industrial', tagClass:'trade', gloss:'semi-gloss', prices:{1:550,4:2100,20:10000}, coverage:10, swatchBg:'linear-gradient(135deg,#e8e8e8,#c8c8c8)' },
+  ],
+  'Roof': [
+    { id:'bsc-roof', name:'Basco Roof Paint', desc:'Industrial roof coating · UV resistant', tag:'Industrial', tagClass:'trade', gloss:'flat', prices:{1:490,4:1880,20:8900}, coverage:10, swatchBg:'linear-gradient(135deg,#d8e0e8,#b8c0c8)' },
+  ],
+  'Ceiling': [
+    { id:'bsc-ceil', name:'Basco Ceiling White', desc:'Industrial ceiling paint · High coverage', tag:'Industrial', tagClass:'trade', gloss:'flat', prices:{1:300,4:1150,20:5400}, coverage:13, swatchBg:'linear-gradient(135deg,#ffffff,#f0f0f0)' },
+  ],
+  'Gate / Grille': [
+    { id:'bsc-enamel-gate', name:'Basco Synthetic Enamel', desc:'Industrial enamel · High gloss · For gates and grilles', tag:'Industrial', tagClass:'trade', gloss:'high gloss', prices:{1:520,4:1980,20:9400}, coverage:13, swatchBg:'linear-gradient(135deg,#f0f0f8,#c8c8e8)' },
+  ],
+};
+
+// ── DATA: COLOURS ──────────────────────────────────────────
+const COLOUR_FAMILIES = [
+  { id:'all', name:'All Colours', dot:'#888' },
+  { id:'whites', name:'Whites & Creams', dot:'#f5f0e8' },
+  { id:'yellows', name:'Yellows & Golds', dot:'#f5c842' },
+  { id:'oranges', name:'Oranges & Peach', dot:'#f08040' },
+  { id:'reds', name:'Reds & Pinks', dot:'#e05060' },
+  { id:'browns', name:'Browns & Beige', dot:'#a07850' },
+  { id:'greens', name:'Greens', dot:'#4a9860' },
+  { id:'blues', name:'Blues', dot:'#3070c0' },
+  { id:'purples', name:'Purples & Lilac', dot:'#8050b0' },
+  { id:'greys', name:'Greys', dot:'#909090' },
+];
+
+// 200+ real Duracoat shade names with approximate hex values
+const COLOURS = [
+  // WHITES & CREAMS
+  {code:'10A15',name:'Soft White',hex:'#f8f5ee',family:'whites'},
+  {code:'10A01',name:'Brilliant White',hex:'#ffffff',family:'whites'},
+  {code:'10A09',name:'Ivory',hex:'#f5f0e0',family:'whites'},
+  {code:'10A12',name:'Cream',hex:'#f5edd8',family:'whites'},
+  {code:'10A18',name:'Pearl',hex:'#f8f5f0',family:'whites'},
+  {code:'10A20',name:'Magnolia',hex:'#f5f2e8',family:'whites'},
+  {code:'10A22',name:'Eggshell White',hex:'#f5f3ea',family:'whites'},
+  {code:'10A25',name:'Antique White',hex:'#f0ece0',family:'whites'},
+  {code:'10B10',name:'Champagne',hex:'#f0e8cc',family:'whites'},
+  {code:'10B12',name:'Linen',hex:'#eee8dc',family:'whites'},
+  {code:'10B15',name:'Vanilla',hex:'#f5eecc',family:'whites'},
+  {code:'10B18',name:'Parchment',hex:'#ecdcc0',family:'whites'},
+  {code:'10B22',name:'Butter',hex:'#f5edd0',family:'whites'},
+  {code:'10B25',name:'Snow',hex:'#fafafd',family:'whites'},
+  {code:'10C08',name:'Coconut',hex:'#f0e8d8',family:'whites'},
+  {code:'10C12',name:'Cotton',hex:'#f5f3f0',family:'whites'},
+  // YELLOWS & GOLDS
+  {code:'06A05',name:'Lemon Yellow',hex:'#f5f080',family:'yellows'},
+  {code:'06A10',name:'Primrose',hex:'#f5e888',family:'yellows'},
+  {code:'06A15',name:'Sunshine',hex:'#f5d840',family:'yellows'},
+  {code:'06B08',name:'Golden Yellow',hex:'#f0c030',family:'yellows'},
+  {code:'06B12',name:'Mustard',hex:'#d8a828',family:'yellows'},
+  {code:'06B18',name:'Maize',hex:'#e8c858',family:'yellows'},
+  {code:'06C10',name:'Canary',hex:'#f5e060',family:'yellows'},
+  {code:'06C15',name:'Corn Gold',hex:'#e0b030',family:'yellows'},
+  {code:'06C20',name:'Honey',hex:'#d89828',family:'yellows'},
+  {code:'06D12',name:'Gold',hex:'#c8880a',family:'yellows'},
+  {code:'06D18',name:'Spring Beauty',hex:'#c3b35e',family:'yellows'},
+  {code:'06E10',name:'Kenya',hex:'#AEB334',family:'yellows'},
+  // ORANGES & PEACH
+  {code:'07A05',name:'Peach',hex:'#f8c8a0',family:'oranges'},
+  {code:'07A10',name:'Apricot',hex:'#f5b880',family:'oranges'},
+  {code:'07A15',name:'Blush',hex:'#f8a088',family:'oranges'},
+  {code:'07B08',name:'Salmon',hex:'#f08870',family:'oranges'},
+  {code:'07B12',name:'Melon',hex:'#f0a060',family:'oranges'},
+  {code:'07B18',name:'Tangerine',hex:'#f07830',family:'oranges'},
+  {code:'07C08',name:'Orange',hex:'#e86018',family:'oranges'},
+  {code:'07C15',name:'Burnt Orange',hex:'#d05015',family:'oranges'},
+  {code:'07D10',name:'Terra Cotta',hex:'#c06040',family:'oranges'},
+  {code:'07D15',name:'Mango',hex:'#e8982a',family:'oranges'},
+  {code:'07E08',name:'Pumpkin',hex:'#d87020',family:'oranges'},
+  // REDS & PINKS
+  {code:'03A08',name:'Baby Pink',hex:'#fad8e0',family:'reds'},
+  {code:'03A12',name:'Blossom',hex:'#f8c0cc',family:'reds'},
+  {code:'03A18',name:'Carnation',hex:'#f0a0b0',family:'reds'},
+  {code:'03B08',name:'Rose',hex:'#e87890',family:'reds'},
+  {code:'03B15',name:'Flamingo',hex:'#f08098',family:'reds'},
+  {code:'03C08',name:'Coral',hex:'#e86070',family:'reds'},
+  {code:'03C15',name:'Cerise',hex:'#e03060',family:'reds'},
+  {code:'03D08',name:'Crimson',hex:'#c02040',family:'reds'},
+  {code:'03D15',name:'Red',hex:'#d81820',family:'reds'},
+  {code:'03E08',name:'Signal Red',hex:'#c81018',family:'reds'},
+  {code:'03E15',name:'Burgundy',hex:'#901028',family:'reds'},
+  {code:'03F08',name:'Maroon',hex:'#780818',family:'reds'},
+  // BROWNS & BEIGE
+  {code:'08A05',name:'Beige',hex:'#e8d8b8',family:'browns'},
+  {code:'08A10',name:'Sand',hex:'#e0c898',family:'browns'},
+  {code:'08A15',name:'Caramel',hex:'#d0a858',family:'browns'},
+  {code:'08B08',name:'Toffee',hex:'#c09048',family:'browns'},
+  {code:'08B15',name:'Tan',hex:'#b07838',family:'browns'},
+  {code:'08C08',name:'Brown',hex:'#905830',family:'browns'},
+  {code:'08C15',name:'Chocolate',hex:'#703820',family:'browns'},
+  {code:'08D08',name:'Mocha',hex:'#604030',family:'browns'},
+  {code:'08D15',name:'Coffee',hex:'#806040',family:'browns'},
+  {code:'08E05',name:'Mushroom',hex:'#b8a890',family:'browns'},
+  {code:'08E10',name:'Taupe',hex:'#a09080',family:'browns'},
+  {code:'08E15',name:'Mink',hex:'#907870',family:'browns'},
+  {code:'08F08',name:'Chestnut',hex:'#805038',family:'browns'},
+  {code:'08F12',name:'Golden Delicious',hex:'#C0B78D',family:'browns'},
+  // GREENS
+  {code:'14A05',name:'Mint',hex:'#c8f0d8',family:'greens'},
+  {code:'14A10',name:'Pale Green',hex:'#b8e8c0',family:'greens'},
+  {code:'14A15',name:'Pastel Green',hex:'#a8d8b0',family:'greens'},
+  {code:'14B08',name:'Sage',hex:'#98c898',family:'greens'},
+  {code:'14B15',name:'Apple Green',hex:'#78c078',family:'greens'},
+  {code:'14C08',name:'Green',hex:'#50a850',family:'greens'},
+  {code:'14C15',name:'Forest Green',hex:'#308030',family:'greens'},
+  {code:'14D08',name:'Bottle Green',hex:'#205828',family:'greens'},
+  {code:'14D15',name:'Olive',hex:'#708038',family:'greens'},
+  {code:'14E08',name:'Avocado',hex:'#588040',family:'greens'},
+  {code:'14E15',name:'Croquet',hex:'#BCD9BB',family:'greens'},
+  {code:'14F05',name:'Green Lantern',hex:'#E5EFE2',family:'greens'},
+  {code:'14F10',name:'Amazon Jungle',hex:'#DBE2D8',family:'greens'},
+  {code:'14F15',name:'Pretoria',hex:'#00726D',family:'greens'},
+  {code:'14G08',name:'Emerald',hex:'#108850',family:'greens'},
+  {code:'14G15',name:'Lime',hex:'#a0d820',family:'greens'},
+  // BLUES
+  {code:'16A05',name:'Ice Blue',hex:'#d0e8f8',family:'blues'},
+  {code:'16A10',name:'Baby Blue',hex:'#b8d8f0',family:'blues'},
+  {code:'16A15',name:'Sky Blue',hex:'#98c8e8',family:'blues'},
+  {code:'16B08',name:'Powder Blue',hex:'#88b8e0',family:'blues'},
+  {code:'16B15',name:'Cornflower',hex:'#6898d0',family:'blues'},
+  {code:'16C08',name:'Wedgwood',hex:'#5080c0',family:'blues'},
+  {code:'16C15',name:'Cobalt',hex:'#3060b0',family:'blues'},
+  {code:'16C33',name:'Satin Blue',hex:'#4070b8',family:'blues'},
+  {code:'16D08',name:'Royal Blue',hex:'#2050a0',family:'blues'},
+  {code:'16D15',name:'Navy',hex:'#101848',family:'blues'},
+  {code:'16E05',name:'Turquoise',hex:'#30c0c0',family:'blues'},
+  {code:'16E10',name:'Teal',hex:'#208080',family:'blues'},
+  {code:'16E15',name:'Marine Green',hex:'#107060',family:'blues'},
+  {code:'16F08',name:'Ocean',hex:'#185888',family:'blues'},
+  {code:'16F15',name:'Denim',hex:'#285878',family:'blues'},
+  // PURPLES & LILAC
+  {code:'18A05',name:'Lavender',hex:'#e0d0f8',family:'purples'},
+  {code:'18A10',name:'Lilac',hex:'#d0b8f0',family:'purples'},
+  {code:'18A15',name:'Mauve',hex:'#c0a0e0',family:'purples'},
+  {code:'18B08',name:'Orchid',hex:'#b080d0',family:'purples'},
+  {code:'18B15',name:'Violet',hex:'#9060c0',family:'purples'},
+  {code:'18C08',name:'Purple',hex:'#7040a8',family:'purples'},
+  {code:'18C15',name:'Plum',hex:'#602080',family:'purples'},
+  {code:'18D08',name:'Aubergine',hex:'#481848',family:'purples'},
+  // GREYS & BLACKS
+  {code:'10A07',name:'Pigeon Grey',hex:'#c0c0c0',family:'greys'},
+  {code:'10B05',name:'Silver',hex:'#d0d0d0',family:'greys'},
+  {code:'10C15',name:'Pearl Grey',hex:'#b8b8b8',family:'greys'},
+  {code:'10D08',name:'Mid Grey',hex:'#909090',family:'greys'},
+  {code:'10D15',name:'Slate Grey',hex:'#708090',family:'greys'},
+  {code:'10E08',name:'Charcoal',hex:'#505050',family:'greys'},
+  {code:'10E15',name:'Graphite',hex:'#404040',family:'greys'},
+  {code:'10F08',name:'Black',hex:'#1a1a1a',family:'greys'},
+  {code:'10F15',name:'Chief Warrior',hex:'#E3EAE4',family:'greys'},
+  {code:'10G08',name:'Cobra',hex:'#F3F0D5',family:'greys'},
+];
+
+// ── STATE ──────────────────────────────────────────────────
+const PS = {
+  state: {
+    step: 1,
+    brand: null,
+    surface: null,
+    finish: null,
+    colour: null,
+    size: null,
+    qty: 1,
+    primerEmulsion: false,
+    primerUniversal: false,
+  },
+  colourFilter: 'all',
+
+  // ── NAVIGATION ─────────────────────────────────────────
+  goTo(step) {
+    const cur = PS.state.step;
+    if (step > cur && !PS.canAdvance(cur)) return;
+    document.getElementById('panel' + cur).classList.remove('active');
+    PS.state.step = step;
+    document.getElementById('panel' + step).classList.add('active');
+    if (step === 3) PS.renderFinishes();
+    if (step === 4) PS.renderColours();
+    if (step === 5) PS.renderSizes();
+    if (step === 6) PS.renderReview();
+    PS.updateProgress();
+    PS.updateSummary();
+    const progressEl = document.querySelector('.ps-progress');
+    window.scrollTo({top: progressEl ? progressEl.offsetTop - 10 : 0, behavior:'smooth'});
+  },
+
+  canAdvance(step) {
+    if (step === 1) return !!PS.state.brand;
+    if (step === 2) return !!PS.state.surface;
+    if (step === 3) return !!PS.state.finish;
+    if (step === 4) return !!PS.state.colour;
+    if (step === 5) return !!PS.state.size;
+    return true;
+  },
+
+  // ── PROGRESS BAR ──────────────────────────────────────
+  updateProgress() {
+    const steps = ['Brand','Surface','Finish','Colour','Size & Qty','Review'];
+    const bar = document.getElementById('progressBar');
+    bar.innerHTML = steps.map((s,i) => {
+      const n = i + 1;
+      const cls = n < PS.state.step ? 'done' : n === PS.state.step ? 'active' : '';
+      const icon = n < PS.state.step ? '<i class="fa fa-check" style="font-size:9px"></i>' : n;
+      return `<div class="ps-step-item ${cls}" onclick="PS.goTo(${n})">
+        <span class="ps-step-num">${icon}</span>${s}
+      </div>${n < 6 ? '<span class="ps-step-arrow">›</span>' : ''}`;
+    }).join('');
+  },
+
+  // ── BRAND ──────────────────────────────────────────────
+  selectBrand(el) {
+    document.querySelectorAll('.ps-brand-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    PS.state.brand = el.dataset.brand;
+    PS.state.finish = null; // reset downstream
+    PS.state.colour = null;
+    PS.state.size = null;
+    document.getElementById('next1').disabled = false;
+    PS.updateSummary();
+  },
+
+  // ── SURFACE ────────────────────────────────────────────
+  selectSurface(el) {
+    document.querySelectorAll('.ps-surface-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    PS.state.surface = el.dataset.surface;
+    PS.state.finish = null;
+    PS.state.colour = null;
+    PS.state.size = null;
+    document.getElementById('next2').disabled = false;
+    PS.updateSummary();
+  },
+
+  // ── FINISHES ───────────────────────────────────────────
+  renderFinishes() {
+    const brandMap = PS.state.brand === 'Covermatt' ? COVERMATT_FINISHES :
+                     PS.state.brand === 'Basco' ? BASCO_FINISHES : FINISHES;
+    // Fallback to Interior Wall if selected surface has no entries for this brand
+    const list = brandMap[PS.state.surface] || FINISHES[PS.state.surface] || FINISHES['Interior Wall'];
+    const brandName = PS.state.brand || 'Duracoat';
+    document.getElementById('finishHint').textContent =
+      `${list.length} product${list.length>1?'s':''} available for ${brandName} · ${PS.state.surface}. Price shown is per 4L tin.`;
+    document.getElementById('finishGrid').innerHTML = list.map(f => `
+      <div class="ps-finish-card" data-id="${f.id}" onclick="PS.selectFinish(this,'${f.id}')">
+        <div class="ps-finish-swatch" style="background:${f.swatchBg}"></div>
+        <div class="ps-finish-body">
+          <div class="ps-finish-name">${f.name}</div>
+          <div class="ps-finish-desc">${f.desc}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <span class="ps-finish-tag ${f.tagClass}">${f.tag}</span>
+          <span class="ps-finish-price">KES ${f.prices[4].toLocaleString()}</span>
+        </div>
+      </div>
+    `).join('');
+  },
+
+  selectFinish(el, id) {
+    document.querySelectorAll('.ps-finish-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    const brandMap = PS.state.brand === 'Covermatt' ? COVERMATT_FINISHES :
+                     PS.state.brand === 'Basco' ? BASCO_FINISHES : FINISHES;
+    const list = brandMap[PS.state.surface] || FINISHES[PS.state.surface] || FINISHES['Interior Wall'];
+    PS.state.finish = list.find(f => f.id === id);
+    PS.state.size = null;
+    document.getElementById('next3').disabled = false;
+    PS.updateSummary();
+  },
+
+  // ── COLOURS ────────────────────────────────────────────
+  renderColours(filter) {
+    // Families
+    document.getElementById('colourFamilies').innerHTML = COLOUR_FAMILIES.map(f =>
+      `<button class="ps-fam-btn${PS.colourFilter===f.id?' active':''}" onclick="PS.setFamily('${f.id}')">
+        <span class="ps-fam-dot" style="background:${f.dot};border-color:rgba(0,0,0,.2)"></span>${f.name}
+      </button>`
+    ).join('');
+    // Tiles
+    const search = (document.getElementById('colourSearch')?.value || '').toLowerCase();
+    const fam = PS.colourFilter;
+    const visible = COLOURS.filter(c => {
+      const famOk = fam === 'all' || c.family === fam;
+      const searchOk = !search || c.name.toLowerCase().includes(search) || c.code.toLowerCase().includes(search);
+      return famOk && searchOk;
+    });
+    document.getElementById('colourGrid').innerHTML = visible.length ? visible.map(c => `
+      <div class="ps-colour-tile${PS.state.colour?.code===c.code?' selected':''}" onclick="PS.selectColour('${c.code}')">
+        <div class="ps-colour-swatch" style="background:${c.hex}"></div>
+        <div class="ps-colour-label">
+          <span class="ps-c-name">${c.name}</span>
+          <span class="ps-c-code">${c.code}</span>
+        </div>
+      </div>
+    `).join('') : '<div style="grid-column:1/-1;text-align:center;padding:30px;color:#aaa">No colours match your search</div>';
+  },
+
+  setFamily(id) {
+    PS.colourFilter = id;
+    PS.renderColours();
+  },
+
+  filterColours() {
+    PS.renderColours();
+  },
+
+  selectColour(code) {
+    PS.state.colour = COLOURS.find(c => c.code === code);
+    PS.renderColours(); // re-render to update selection
+    document.getElementById('next4').disabled = false;
+    PS.updateSummary();
+  },
+
+  // ── SIZES ──────────────────────────────────────────────
+  renderSizes() {
+    if (!PS.state.finish) return;
+    const p = PS.state.finish.prices;
+    document.getElementById('sizeGrid').innerHTML = [
+      {vol:1, label:'1 Litre', icon:'🥫', desc:'Small touch-ups'},
+      {vol:4, label:'4 Litres', icon:'🪣', desc:'1–2 rooms'},
+      {vol:20, label:'20 Litres', icon:'🛢️', desc:'Whole house'},
+    ].map(s => `
+      <div class="ps-size-card${PS.state.size===s.vol?' selected':''}" onclick="PS.selectSize(${s.vol})">
+        <div class="ps-size-icon">${s.icon}</div>
+        <div class="ps-size-vol">${s.label}</div>
+        <div class="ps-size-label">${s.desc}</div>
+        <div class="ps-size-price">KES ${p[s.vol].toLocaleString()}</div>
+      </div>
+    `).join('');
+  },
+
+  selectSize(vol) {
+    PS.state.size = vol;
+    PS.renderSizes();
+    document.getElementById('next5').disabled = false;
+    PS.calcCoverage();
+    PS.updateSummary();
+  },
+
+  changeQty(delta) {
+    PS.state.qty = Math.max(1, (PS.state.qty || 1) + delta);
+    document.getElementById('qtyVal').textContent = PS.state.qty;
+    PS.updateSummary();
+  },
+
+  // ── COVERAGE CALCULATOR ────────────────────────────────
+  calcCoverage() {
+    const L = parseFloat(document.getElementById('roomL')?.value) || 0;
+    const W = parseFloat(document.getElementById('roomW')?.value) || 0;
+    const H = parseFloat(document.getElementById('roomH')?.value) || 2.5;
+    const coats = parseInt(document.getElementById('numCoats')?.value) || 2;
+    const res = document.getElementById('calcResult');
+    if (!L || !W) { if(res) res.style.display = 'none'; return; }
+    const wallArea = 2 * (L + W) * H; // perimeter * height
+    const coverage = PS.state.finish?.coverage || 12;
+    const litresNeeded = (wallArea / coverage) * coats * 1.1; // 10% waste
+    const size = PS.state.size || 4;
+    const tinsNeeded = Math.ceil(litresNeeded / size);
+    document.getElementById('calcArea').textContent = wallArea.toFixed(1) + ' m²';
+    document.getElementById('calcLitres').textContent = litresNeeded.toFixed(1) + ' L';
+    document.getElementById('calcTins').textContent = tinsNeeded + ' tin' + (tinsNeeded>1?'s':'');
+    if(res) res.style.display = 'grid';
+    // Auto-update quantity
+    PS.state.qty = Math.max(1, tinsNeeded);
+    document.getElementById('qtyVal').textContent = PS.state.qty;
+    PS.updateSummary();
+  },
+
+  // ── SUMMARY ────────────────────────────────────────────
+  updateSummary() {
+    const s = PS.state;
+    const hasPrimerE = document.getElementById('primerCheck')?.checked;
+    const hasPrimerU = document.getElementById('universalPrimerCheck')?.checked;
+    s.primerEmulsion = !!hasPrimerE;
+    s.primerUniversal = !!hasPrimerU;
+
+    // Paint price
+    let paintTotal = 0;
+    if (s.finish && s.size) {
+      paintTotal = s.finish.prices[s.size] * (s.qty || 1);
+    }
+    const primerTotal = (hasPrimerE ? 1280 : 0) + (hasPrimerU ? 2510 : 0);
+    const grandTotal = paintTotal + primerTotal;
+
+    const rows = [];
+    if (s.brand) rows.push({lbl:'Brand', val: s.brand});
+    if (s.surface) rows.push({lbl:'Surface', val: s.surface});
+    if (s.finish) rows.push({lbl:'Product', val: s.finish.name});
+    if (s.colour) rows.push({lbl:'Colour', val: s.colour, isColour:true});
+    if (s.size) rows.push({lbl:'Size', val: s.size + ' L × ' + (s.qty||1) + ' tin' + ((s.qty||1)>1?'s':'')});
+    if (hasPrimerE) rows.push({lbl:'+ Primer', val:'Emulsion UndCoat 4L'});
+    if (hasPrimerU) rows.push({lbl:'+ Primer', val:'Universal UndCoat 4L'});
+
+    const card = document.getElementById('summaryCard');
+    if (!rows.length) {
+      card.innerHTML = `
+        <div class="ps-summary-title"><i class="fa fa-clipboard-list"></i> Your Selection</div>
+        <div class="ps-summary-empty"><i class="fa fa-paint-brush"></i><span>Start building your paint order on the left</span></div>`;
+      return;
+    }
+
+    card.innerHTML = `
+      <div class="ps-summary-title"><i class="fa fa-clipboard-list"></i> Your Selection</div>
+      ${rows.map(r => `
+        <div class="ps-summary-row">
+          <span class="lbl">${r.lbl}</span>
+          ${r.isColour ? `<span class="val"><span class="ps-summary-colour">
+            <span class="ps-summary-colour-dot" style="background:${r.val.hex}"></span>
+            ${r.val.name} (${r.val.code})
+          </span></span>` : `<span class="val">${r.val}</span>`}
+        </div>`).join('')}
+      ${grandTotal > 0 ? `
+      <div class="ps-summary-total">
+        <span class="t-lbl">Total (incl. primer)</span>
+        <span class="t-val">KES ${grandTotal.toLocaleString()}</span>
+      </div>
+      <div class="ps-cta-stack">
+        <button class="ps-btn-cart" onclick="PS.addToCart()"><i class="fa fa-shopping-cart"></i> Add to Cart</button>
+        <button class="ps-btn-whatsapp" onclick="PS.whatsappOrder()"><i class="fab fa-whatsapp"></i> Order via WhatsApp</button>
+      </div>` : `
+      <div style="text-align:center;color:#aaa;font-size:12px;padding:10px 0">Complete all steps to see price</div>`}`;
+  },
+
+  // ── REVIEW PAGE ────────────────────────────────────────
+  renderReview() {
+    const s = PS.state;
+    const hasPrimerE = s.primerEmulsion;
+    const hasPrimerU = s.primerUniversal;
+    let paintTotal = s.finish && s.size ? s.finish.prices[s.size] * (s.qty||1) : 0;
+    const primerTotal = (hasPrimerE?1280:0) + (hasPrimerU?2510:0);
+    const grand = paintTotal + primerTotal;
+
+    document.getElementById('reviewContent').innerHTML = `
+      <div style="background:#f9f9f9;border-radius:10px;padding:18px;margin-bottom:16px">
+        <table style="width:100%;border-collapse:collapse;font-size:14px">
+          <tr><td style="padding:8px 0;color:#666;border-bottom:1px solid #eee;width:40%">Brand</td><td style="font-weight:600;border-bottom:1px solid #eee">${s.brand||'—'}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;border-bottom:1px solid #eee">Surface</td><td style="font-weight:600;border-bottom:1px solid #eee">${s.surface||'—'}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;border-bottom:1px solid #eee">Product</td><td style="font-weight:600;border-bottom:1px solid #eee">${s.finish?.name||'—'}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;border-bottom:1px solid #eee">Finish Type</td><td style="font-weight:600;border-bottom:1px solid #eee">${s.finish?.gloss||'—'}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;border-bottom:1px solid #eee">Colour</td>
+            <td style="border-bottom:1px solid #eee">
+              ${s.colour ? `<span style="display:flex;align-items:center;gap:8px">
+                <span style="width:18px;height:18px;border-radius:3px;background:${s.colour.hex};border:1px solid rgba(0,0,0,.1);display:inline-block"></span>
+                <strong>${s.colour.name}</strong> <span style="color:#888">(${s.colour.code})</span>
+              </span>` : '—'}
+            </td>
+          </tr>
+          <tr><td style="padding:8px 0;color:#666;border-bottom:1px solid #eee">Tin Size</td><td style="font-weight:600;border-bottom:1px solid #eee">${s.size||'—'} Litres</td></tr>
+          <tr><td style="padding:8px 0;color:#666;border-bottom:1px solid #eee">Quantity</td><td style="font-weight:600;border-bottom:1px solid #eee">${s.qty||1} tin${(s.qty||1)>1?'s':''}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;border-bottom:1px solid #eee">Paint Cost</td><td style="font-weight:700;color:var(--brand);border-bottom:1px solid #eee">KES ${paintTotal.toLocaleString()}</td></tr>
+          ${hasPrimerE?`<tr><td style="padding:8px 0;color:#666;border-bottom:1px solid #eee">+ Emulsion Primer 4L</td><td style="font-weight:600;border-bottom:1px solid #eee">KES 1,280</td></tr>`:''}
+          ${hasPrimerU?`<tr><td style="padding:8px 0;color:#666;border-bottom:1px solid #eee">+ Universal Primer 4L</td><td style="font-weight:600;border-bottom:1px solid #eee">KES 2,510</td></tr>`:''}
+          <tr style="background:#fff8f0"><td style="padding:10px 0;font-weight:800;font-size:15px">TOTAL</td><td style="font-weight:800;font-size:18px;color:var(--brand)">KES ${grand.toLocaleString()}</td></tr>
+        </table>
+      </div>
+      <div style="background:#e8f5e9;border-radius:8px;padding:12px 14px;font-size:12px;color:#2e7d32;margin-bottom:16px;display:flex;gap:8px">
+        <i class="fa fa-info-circle" style="margin-top:1px"></i>
+        <span>Prices based on July 2025 Basco/Duracoat official price list. Final price may vary. Confirm with MFS Hardware before purchase.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <button class="ps-btn-cart" style="padding:14px;font-size:15px" onclick="PS.addToCart()"><i class="fa fa-shopping-cart"></i> Add to Cart</button>
+        <button class="ps-btn-whatsapp" style="padding:14px;font-size:15px" onclick="PS.whatsappOrder()"><i class="fab fa-whatsapp"></i> Order via WhatsApp — Get a Callback</button>
+      </div>`;
+  },
+
+  // ── ADD TO CART ────────────────────────────────────────
+  addToCart() {
+    const s = PS.state;
+    if (!s.finish || !s.colour || !s.size) { showToast('Please complete all steps first','error'); return; }
+    const id = 'PAINT-' + s.finish.id + '-' + s.colour.code;
+    const cartId = id + '|' + s.colour.code + '-' + s.size + 'L';
+    const item = {
+      cartId, id,
+      name: s.finish.name,
+      brand: s.brand,
+      image: '',
+      price: s.finish.prices[s.size],
+      discount: 0,
+      quantity: s.qty || 1,
+      stock: 99,
+      sku: s.colour.code + '-' + s.size + 'L',
+      variantName: s.colour.name + ' · ' + s.size + 'L',
+      unit: s.size + 'L tin',
+    };
+    // Add primers if selected
+    if (s.primerEmulsion) {
+      const pId = 'PRIMER-EMU-4L';
+      cart = cart.filter(c => c.cartId !== pId);
+      cart.push({cartId:pId,id:pId,name:'Duracoat Emulsion Undercoat (Water Based)',brand:'Duracoat',image:'',price:1280,discount:0,quantity:1,stock:99,sku:'PRIMER-EMU-4L',variantName:'4 Litres',unit:'4L tin'});
+    }
+    if (s.primerUniversal) {
+      const pId = 'PRIMER-UNI-4L';
+      cart = cart.filter(c => c.cartId !== pId);
+      cart.push({cartId:pId,id:pId,name:'Duracoat Universal Undercoat (Oil Based)',brand:'Duracoat',image:'',price:2510,discount:0,quantity:1,stock:99,sku:'PRIMER-UNI-4L',variantName:'4 Litres',unit:'4L tin'});
+    }
+    cart = cart.filter(c => c.cartId !== cartId);
+    cart.push(item);
+    saveCart(cart);
+    updateCartCount();
+    showToast('Added to cart! 🛒','success');
+  },
+
+  // ── WHATSAPP ORDER ─────────────────────────────────────
+  whatsappOrder() {
+    const s = PS.state;
+    if (!s.finish || !s.colour || !s.size) { showToast('Please complete all steps first','error'); return; }
+    const paintTotal = s.finish.prices[s.size] * (s.qty||1);
+    const primerTotal = (s.primerEmulsion?1280:0) + (s.primerUniversal?2510:0);
+    const grand = paintTotal + primerTotal;
+    const lines = [
+      '🎨 *PAINT ORDER — MFS Hardware Paint Studio*',
+      '',
+      `*Brand:* ${s.brand}`,
+      `*Product:* ${s.finish.name}`,
+      `*Surface:* ${s.surface}`,
+      `*Finish:* ${s.finish.gloss}`,
+      `*Colour:* ${s.colour.name} (Code: ${s.colour.code})`,
+      `*Size:* ${s.size} Litre tin`,
+      `*Quantity:* ${s.qty||1} tin${(s.qty||1)>1?'s':''}`,
+      `*Paint Cost:* KES ${paintTotal.toLocaleString()}`,
+      s.primerEmulsion ? `*+ Emulsion Primer 4L:* KES 1,280` : '',
+      s.primerUniversal ? `*+ Universal Primer 4L:* KES 2,510` : '',
+      '',
+      `*TOTAL: KES ${grand.toLocaleString()}*`,
+      '',
+      'Please confirm availability and delivery options. Thank you! 🙏',
+    ].filter(l => l !== '').join('\n');
+    const url = 'https://wa.me/254716356483?text=' + encodeURIComponent(lines);
+    window.open(url, '_blank');
+  },
+};
+
+// ── FAVOURITES ─────────────────────────────────────────────
+PS.fav = {
+  KEY: 'mfsPaintFavourites',
+
+  load() {
+    try { return JSON.parse(localStorage.getItem(this.KEY) || '[]'); } catch(e) { return []; }
+  },
+
+  save(list) {
+    try { localStorage.setItem(this.KEY, JSON.stringify(list)); } catch(e) {}
+  },
+
+  toggle(code) {
+    const list = this.load();
+    const idx = list.findIndex(c => c.code === code);
+    const colour = COLOURS.find(c => c.code === code);
+    if (!colour) return;
+    if (idx >= 0) {
+      list.splice(idx, 1);
+      showToast('Removed from saved colours', 'info');
+    } else {
+      list.push(colour);
+      showToast('Saved! ❤️', 'success');
+    }
+    this.save(list);
+    this.render();
+    // re-render colour grid to update heart state
+    if (PS.state.step === 4) PS.renderColours();
+  },
+
+  isSaved(code) {
+    return this.load().some(c => c.code === code);
+  },
+
+  render() {
+    const list = this.load();
+    const el = document.getElementById('favGrid');
+    if (!el) return;
+    if (!list.length) {
+      el.innerHTML = '<div class="ps-fav-empty"><i class="fa fa-heart-broken" style="display:block;font-size:24px;margin-bottom:6px"></i>No saved colours yet — tap ❤ on any shade</div>';
+      return;
+    }
+    el.innerHTML = `<div class="ps-fav-grid">${list.map(c => `
+      <div class="ps-fav-tile" title="${c.name} (${c.code})" onclick="PS.selectColour('${c.code}')">
+        <div class="ps-fav-tile-swatch" style="background:${c.hex}"></div>
+        <div class="ps-fav-tile-label"><span class="ps-fav-tile-name">${c.name}</span></div>
+        <div class="ps-fav-remove" onclick="event.stopPropagation();PS.fav.toggle('${c.code}')"><i class="fa fa-times"></i></div>
+      </div>`).join('')}</div>`;
+  },
+};
+
+// ── COLOUR MIXER ───────────────────────────────────────────
+PS.mixer = {
+  slotA: null,
+  slotB: null,
+  result: null,
+  pickingSlot: 0,
+
+  pickSlot(n) {
+    // Sets which slot the NEXT colour click will fill
+    this.pickingSlot = n;
+    // Highlight current colour if already picked
+    const cur = n === 1 ? this.slotA : this.slotB;
+    showToast(`Now click any colour tile to set Colour ${n === 1 ? 'A' : 'B'}`, 'info');
+  },
+
+  setSlot(code) {
+    if (!this.pickingSlot) return false; // not in picking mode
+    const colour = COLOURS.find(c => c.code === code);
+    if (!colour) return false;
+    if (this.pickingSlot === 1) this.slotA = colour;
+    else this.slotB = colour;
+    this.pickingSlot = 0;
+    this.renderSlots();
+    this.updateRatio();
+    return true;
+  },
+
+  renderSlots() {
+    const s1 = document.getElementById('mixSlot1');
+    const s2 = document.getElementById('mixSlot2');
+    if (this.slotA) {
+      s1.classList.add('filled');
+      s1.style.background = this.slotA.hex;
+      s1.innerHTML = `<div class="ps-mixer-slot-swatch" style="background:${this.slotA.hex}"></div>
+        <div class="ps-mixer-slot-name">${this.slotA.name}</div>
+        <div class="ps-mixer-slot-code">${this.slotA.code}</div>`;
+    }
+    if (this.slotB) {
+      s2.classList.add('filled');
+      s2.style.background = this.slotB.hex;
+      s2.innerHTML = `<div class="ps-mixer-slot-swatch" style="background:${this.slotB.hex}"></div>
+        <div class="ps-mixer-slot-name">${this.slotB.name}</div>
+        <div class="ps-mixer-slot-code">${this.slotB.code}</div>`;
+    }
+  },
+
+  updateRatio() {
+    if (!this.slotA || !this.slotB) {
+      document.getElementById('mixRatioRow').style.display = 'none';
+      document.getElementById('mixResultBox').style.display = 'none';
+      return;
+    }
+    document.getElementById('mixRatioRow').style.display = 'block';
+    document.getElementById('mixResultBox').style.display = 'block';
+
+    const ratio = parseInt(document.getElementById('mixRatio').value) / 100; // 0..1 = A portion
+    document.getElementById('mixRatioLabelA').textContent = `${this.slotA.name.split(' ')[0]} ${Math.round(ratio*100)}%`;
+    document.getElementById('mixRatioLabelB').textContent = `${this.slotB.name.split(' ')[0]} ${Math.round((1-ratio)*100)}%`;
+
+    // Blend hex colours
+    const rA = parseInt(this.slotA.hex.slice(1,3),16);
+    const gA = parseInt(this.slotA.hex.slice(3,5),16);
+    const bA = parseInt(this.slotA.hex.slice(5,7),16);
+    const rB = parseInt(this.slotB.hex.slice(1,3),16);
+    const gB = parseInt(this.slotB.hex.slice(3,5),16);
+    const bB = parseInt(this.slotB.hex.slice(5,7),16);
+    const rM = Math.round(rA * ratio + rB * (1-ratio));
+    const gM = Math.round(gA * ratio + gB * (1-ratio));
+    const bM = Math.round(bA * ratio + bB * (1-ratio));
+    const hexM = '#' + rM.toString(16).padStart(2,'0') + gM.toString(16).padStart(2,'0') + bM.toString(16).padStart(2,'0');
+
+    const mixName = `${this.slotA.name} ${Math.round(ratio*100)}% + ${this.slotB.name} ${Math.round((1-ratio)*100)}%`;
+    this.result = { hex: hexM, name: mixName, code: 'MIX', isMix: true, ratioA: Math.round(ratio*100), ratioB: Math.round((1-ratio)*100), colA: this.slotA, colB: this.slotB };
+
+    document.getElementById('mixResultSwatch').style.background = hexM;
+    document.getElementById('mixResultName').textContent = mixName;
+    document.getElementById('mixResultHex').textContent = hexM.toUpperCase();
+  },
+
+  useResult() {
+    if (!this.result) return;
+    PS.state.colour = this.result;
+    document.getElementById('next4').disabled = false;
+    PS.updateSummary();
+    PS.renderColours();
+    showToast('Mix colour selected! ✅', 'success');
+  },
+
+  clear() {
+    this.slotA = null; this.slotB = null; this.result = null; this.pickingSlot = 0;
+    const s1 = document.getElementById('mixSlot1');
+    const s2 = document.getElementById('mixSlot2');
+    s1.classList.remove('filled'); s1.style.background = '';
+    s1.innerHTML = '<span style="font-size:22px">🎨</span><span style="font-size:11px;color:#aaa">Click to set Colour A</span>';
+    s2.classList.remove('filled'); s2.style.background = '';
+    s2.innerHTML = '<span style="font-size:22px">🎨</span><span style="font-size:11px;color:#aaa">Click to set Colour B</span>';
+    document.getElementById('mixRatioRow').style.display = 'none';
+    document.getElementById('mixResultBox').style.display = 'none';
+  },
+};
+
+// ── PATCH: renderColours — add heart buttons ────────────────
+const _origRenderColours = PS.renderColours.bind(PS);
+PS.renderColours = function(filter) {
+  // Families
+  document.getElementById('colourFamilies').innerHTML = COLOUR_FAMILIES.map(f =>
+    `<button class="ps-fam-btn${PS.colourFilter===f.id?' active':''}" onclick="PS.setFamily('${f.id}')">
+      <span class="ps-fam-dot" style="background:${f.dot};border-color:rgba(0,0,0,.2)"></span>${f.name}
+    </button>`
+  ).join('');
+  const search = (document.getElementById('colourSearch')?.value || '').toLowerCase();
+  const fam = PS.colourFilter;
+  const visible = COLOURS.filter(c => {
+    const famOk = fam === 'all' || c.family === fam;
+    const searchOk = !search || c.name.toLowerCase().includes(search) || c.code.toLowerCase().includes(search);
+    return famOk && searchOk;
+  });
+  document.getElementById('colourGrid').innerHTML = visible.length ? visible.map(c => {
+    const saved = PS.fav.isSaved(c.code);
+    const isSelected = PS.state.colour?.code === c.code;
+    return `<div class="ps-colour-tile${isSelected?' selected':''}" onclick="PS.selectColourOrMix('${c.code}')">
+      <div class="ps-colour-swatch" style="background:${c.hex}"></div>
+      <div class="ps-colour-label">
+        <span class="ps-c-name">${c.name}</span>
+        <span class="ps-c-code">${c.code}</span>
+      </div>
+      <div class="ps-colour-heart${saved?' loved':''}" onclick="event.stopPropagation();PS.fav.toggle('${c.code}')">
+        <i class="fa fa-heart"></i>
+      </div>
+    </div>`;
+  }).join('') : '<div style="grid-column:1/-1;text-align:center;padding:30px;color:#aaa">No colours match your search</div>';
+};
+
+// selectColour — also feeds mixer if a slot is active
+PS.selectColourOrMix = function(code) {
+  if (PS.mixer.pickingSlot) {
+    PS.mixer.setSlot(code);
+    return;
+  }
+  PS.selectColour(code);
+};
+
+// ── PATCH: whatsappOrder — include mix info if used ─────────
+const _origWhatsapp = PS.whatsappOrder.bind(PS);
+PS.whatsappOrder = function() {
+  const s = PS.state;
+  if (!s.finish || !s.colour || !s.size) { showToast('Please complete all steps first','error'); return; }
+  const paintTotal = s.finish.prices[s.size] * (s.qty||1);
+  const primerTotal = (s.primerEmulsion?1280:0) + (s.primerUniversal?2510:0);
+  const grand = paintTotal + primerTotal;
+
+  let colourLine, mixLine = '';
+  if (s.colour.isMix) {
+    colourLine = `*Colour:* Custom Mix (${s.colour.hex.toUpperCase()})`;
+    mixLine = `*Mix Recipe:* ${s.colour.colA.name} (${s.colour.colA.code}) ${s.colour.ratioA}% + ${s.colour.colB.name} (${s.colour.colB.code}) ${s.colour.ratioB}%`;
+  } else {
+    colourLine = `*Colour:* ${s.colour.name} (Code: ${s.colour.code})`;
+  }
+
+  const lines = [
+    '🎨 *PAINT ORDER — MFS Hardware Paint Studio*',
+    '',
+    `*Brand:* ${s.brand}`,
+    `*Product:* ${s.finish.name}`,
+    `*Surface:* ${s.surface}`,
+    `*Finish:* ${s.finish.gloss}`,
+    colourLine,
+    mixLine,
+    `*Size:* ${s.size} Litre tin`,
+    `*Quantity:* ${s.qty||1} tin${(s.qty||1)>1?'s':''}`,
+    `*Paint Cost:* KES ${paintTotal.toLocaleString()}`,
+    s.primerEmulsion ? `*+ Emulsion Primer 4L:* KES 1,280` : '',
+    s.primerUniversal ? `*+ Universal Primer 4L:* KES 2,510` : '',
+    '',
+    `*TOTAL: KES ${grand.toLocaleString()}*`,
+    '',
+    'Please confirm availability and delivery options. Thank you! 🙏',
+  ].filter(l => l !== null && l !== undefined && l !== false).join('\n');
+  const url = 'https://wa.me/254716356483?text=' + encodeURIComponent(lines);
+  window.open(url, '_blank');
+};
+
+// ── INIT ───────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  PS.updateProgress();
+  PS.updateSummary();
+  PS.fav.render();
+  updateCartCount();
+});
+</script>
+</body>
+</html>

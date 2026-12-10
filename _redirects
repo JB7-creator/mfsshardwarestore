@@ -1,0 +1,14 @@
+/                    /01index.html         200
+/products            /02products.html      200
+/product             /03product.html       200
+/cart                /04cart.html          200
+/checkout            /05checkout.html      200
+/admin               /06admin.html         200
+/admin-login         /07admin-login.html   200
+/admin-products      /07admin-product-list.html  200
+/account             /08account.html       200
+/wishlist            /09wishlist.html      200
+/track               /10track-order.html   200
+/paint-studio        /11paint-studio.html  200
+/banners             /12admin-banners.html 200
+/*                   /01index.html         404

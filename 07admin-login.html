@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <title>Admin Login — MFS Hardware</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="assets/01css/admin.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .login-card{background:#fff;border-radius:20px;padding:40px 36px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+    .login-logo{text-align:center;margin-bottom:28px}
+    .login-logo .brand{font-size:22px;font-weight:800;color:#111;letter-spacing:-0.5px}
+    .login-logo .brand span{color:#ff6600}
+    .login-logo .sub{font-size:12px;color:#888;margin-top:4px}
+    .login-title{font-size:18px;font-weight:700;color:#111;margin-bottom:6px;text-align:center}
+    .login-sub{font-size:13px;color:#888;text-align:center;margin-bottom:24px}
+    .login-field{margin-bottom:16px}
+    .login-field label{display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:6px}
+    .login-field input{width:100%;padding:12px 14px;border:1.5px solid #e8e8e8;border-radius:10px;font-size:14px;font-family:'Inter',sans-serif;outline:none;transition:border .2s}
+    .login-field input:focus{border-color:#ff6600}
+    .login-btn{width:100%;padding:13px;background:#ff6600;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:background .2s;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px}
+    .login-btn:hover{background:#e05500}
+    .login-btn:disabled{background:#ccc;cursor:not-allowed}
+    .login-error{background:#fff0f0;border:1px solid #ffcdd2;border-radius:8px;padding:10px 14px;font-size:13px;color:#c62828;margin-top:14px;display:none;align-items:center;gap:8px}
+    .login-error.show{display:flex}
+    .login-spinner{display:none;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .login-secure{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:20px;font-size:11px;color:#bbb}
+    .login-secure i{color:#4caf50}
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="brand">MFS <span>HARDWARE</span></div>
+      <div class="sub">feel my style</div>
+    </div>
+    <div class="login-title">Admin Portal</div>
+    <div class="login-sub">Sign in to manage products, orders and settings</div>
+    <div class="login-field">
+      <label>Email Address</label>
+      <input type="email" id="adminEmail" placeholder="admin@mfshardware.co.ke" onkeydown="if(event.key==='Enter') adminLogin()">
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="adminPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter') adminLogin()">
+    </div>
+    <button class="login-btn" id="loginBtn" onclick="adminLogin()">
+      <span id="loginBtnText"><i class="fa fa-lock"></i> Sign In</span>
+      <div class="login-spinner" id="loginSpinner"></div>
+    </button>
+    <div class="login-error" id="loginError">
+      <i class="fa fa-exclamation-circle"></i>
+      <span id="loginErrorText">Invalid credentials</span>
+    </div>
+    <div class="login-secure">
+      <i class="fa fa-shield-alt"></i>
+      Secured by Firebase Authentication
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged }
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1BfK4HfRDUp7_eNIzjQH_j96jOEt9tSY",
+      authDomain: "mfs-hardware.firebaseapp.com",
+      projectId: "mfs-hardware",
+      storageBucket: "mfs-hardware.firebasestorage.app",
+      messagingSenderId: "357971708068",
+      appId: "1:357971708068:web:a04b8e616bb92cc1ed7e31"
+    };
+
+    const app  = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        localStorage.setItem("adminLoggedIn", "true");
+        localStorage.setItem("adminEmail", user.email);
+        window.location.href = "06admin.html";
+      }
+    });
+
+    window.adminLogin = async function() {
+      const email   = document.getElementById("adminEmail").value.trim();
+      const pass    = document.getElementById("adminPass").value;
+      const btn     = document.getElementById("loginBtn");
+      const btnText = document.getElementById("loginBtnText");
+      const spinner = document.getElementById("loginSpinner");
+      const errBox  = document.getElementById("loginError");
+      const errText = document.getElementById("loginErrorText");
+
+      errBox.classList.remove("show");
+      if (!email || !pass) {
+        errText.textContent = "Please enter your email and password.";
+        errBox.classList.add("show");
+        return;
+      }
+
+      btn.disabled = true;
+      btnText.style.display = "none";
+      spinner.style.display = "block";
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        localStorage.setItem("adminLoggedIn", "true");
+        window.location.href = "06admin.html";
+      } catch (err) {
+        const msgs = {
+          "auth/wrong-password":     "Wrong password. Please try again.",
+          "auth/user-not-found":     "No admin account found with that email.",
+          "auth/invalid-email":      "Please enter a valid email address.",
+          "auth/too-many-requests":  "Too many attempts. Wait a few minutes.",
+          "auth/invalid-credential": "Wrong email or password. Please try again."
+        };
+        errText.textContent = msgs[err.code] || "Login failed. Check your details.";
+        errBox.classList.add("show");
+      } finally {
+        btn.disabled = false;
+        btnText.style.display = "flex";
+        spinner.style.display = "none";
+      }
+    };
+  </script>
+</body>
+</html>

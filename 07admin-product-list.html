@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MFS Admin — Products</title>
+  <link rel="stylesheet" href="assets/01css/admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://upload-widget.cloudinary.com/global/all.js" type="text/javascript"></script>
+  <style>
+    /* Product page only — everything else is in admin.css */
+    .admin-content{max-width:880px}
+    .topbar-badge{background:var(--green-bg);color:var(--green);border:1px solid #a7f3d0}
+    #badge-preview{display:none;margin-top:6px;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:4px}
+    .v-image{width:100%}
+    #flash-opts{display:none;margin-top:14px;padding:16px;background:var(--amber-bg);border-radius:var(--radius);border:1px solid #fde68a}
+    /* Cloudinary setup banner */
+    #cloudinary-setup-banner{background:var(--amber-bg);border:1px solid #fde68a;border-radius:var(--radius);padding:16px;margin-bottom:16px;display:flex;align-items:flex-start;gap:12px}
+    #cloudinary-setup-banner strong{font-size:13px;color:var(--text-h);display:block;margin-bottom:4px}
+    #cloudinary-setup-banner span{font-size:12px;color:var(--text-2)}
+    #cloudinary-setup-banner a{color:var(--brand);font-weight:700}
+    #cloud-status{font-size:11.5px;margin-top:6px;color:var(--text-2)}
+    .cld-setup-inputs{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+    .cld-setup-inputs .pf-input{max-width:220px;font-family:monospace;font-size:12px}
+    /* img tips */
+    .img-tips{background:var(--green-bg);border:1px solid #a7f3d0;border-radius:var(--radius);padding:12px 14px;margin-top:14px;font-size:12px;color:#065f46;line-height:1.7}
+  </style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="admin-sidebar" id="adminSidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🔧</div>
+    <div>
+      <div class="logo-text">MFS Hardware</div>
+      <div class="logo-sub">Admin Panel</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="06admin.html"><i class="fa fa-chart-bar"></i> Dashboard</a>
+    <a href="07admin-product-list.html" class="active"><i class="fa fa-box"></i> Products</a>
+    <a href="12admin-banners.html"><i class="fa fa-image"></i> Banners</a>
+    <div class="nav-label">Store</div>
+    <a href="01index.html" target="_blank"><i class="fa fa-store"></i> View Store</a>
+    <a href="11paint-studio.html" target="_blank"><i class="fa fa-paint-roller"></i> Paint Studio</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-user-pill">
+      <div class="admin-avatar">A</div>
+      <div class="admin-user-info">
+        <div class="admin-user-name" id="adminEmailDisplay">Admin</div>
+        <div class="admin-user-role">Administrator</div>
+      </div>
+      <button class="btn-logout" onclick="adminLogout()" title="Sign out"><i class="fa fa-sign-out-alt"></i></button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="admin-main">
+  <div class="admin-topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="hamburger" onclick="openSidebar()"><i class="fa fa-bars"></i></button>
+      <div class="topbar-left">
+        <h1 id="pageTitle">Add New Product</h1>
+        <p id="pageSubtitle">Fill in the details below and save to Firebase</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-badge"><i class="fa fa-circle" style="font-size:8px;color:#22c55e"></i> Firebase Live</div>
+    </div>
+  </div>
+
+  <div class="admin-content">
+
+    <!-- ═══════════════════════════════════════════════════
+         SECTION 1 — BASIC INFORMATION
+    ════════════════════════════════════════════════════ -->
+    <div class="form-section" id="sec-basic">
+      <div class="form-section-header" onclick="toggleSection('sec-basic')">
+        <div class="section-icon"><i class="fa fa-cube"></i></div>
+        <h3>Basic Information <span class="sec-sub">Name, brand, category, description</span></h3>
+        <i class="fa fa-chevron-down sec-toggle"></i>
+      </div>
+      <div class="form-section-body">
+        <div class="pf-grid">
+
+          <div class="pf-group span2">
+            <label class="pf-label">Product Name <span class="req">*</span></label>
+            <input class="pf-input" id="p-name" type="text" placeholder="e.g. Simba Cement 50kg Bag — Premium Grade 32.5N">
+          </div>
+
+          <div class="pf-group">
+            <label class="pf-label">Brand <span class="req">*</span></label>
+            <input class="pf-input" id="p-brand" type="text" placeholder="e.g. Simba, Bosch, Duracoat">
+          </div>
+
+          <div class="pf-group">
+            <label class="pf-label">SKU <span class="sku-auto-badge">Auto-generated</span></label>
+            <input class="pf-input" id="p-sku" type="text" placeholder="e.g. CMT-SIMBA-50KG" style="font-family:monospace">
+            <span class="pf-hint">Leave blank to auto-generate from name + category</span>
+          </div>
+
+          <div class="pf-group">
+            <label class="pf-label">Category <span class="req">*</span></label>
+            <select class="pf-select" id="p-category" onchange="autoSKU()">
+              <option value="">Select category…</option>
+              <option value="Tools">🔧 Tools</option>
+              <option value="Paints">🎨 Paints</option>
+              <option value="Tiles">⬛ Tiles</option>
+              <option value="Cement">🧱 Cement &amp; Steel</option>
+              <option value="Plumbing">🚿 Plumbing</option>
+              <option value="Electrical">⚡ Electrical</option>
+              <option value="Roofing">🏠 Roofing</option>
+              <option value="Welding">🔥 Welding</option>
+              <option value="Safety">⛑️ Safety</option>
+              <option value="Ceiling">🏗️ Ceiling</option>
+            </select>
+          </div>
+
+          <div class="pf-group">
+            <label class="pf-label">Unit of Measure</label>
+            <select class="pf-select" id="p-unit">
+              <option value="per piece">Per Piece</option>
+              <option value="per bag">Per Bag</option>
+              <option value="per kg">Per KG</option>
+              <option value="per litre">Per Litre</option>
+              <option value="per roll">Per Roll</option>
+              <option value="per metre">Per Metre</option>
+              <option value="per box">Per Box</option>
+              <option value="per set">Per Set</option>
+              <option value="per pair">Per Pair</option>
+              <option value="per sheet">Per Sheet</option>
+              <option value="per tin">Per Tin</option>
+              <option value="per packet">Per Packet</option>
+            </select>
+          </div>
+
+          <div class="pf-group span2">
+            <label class="pf-label">Short Description <span class="hint">(shows on product cards)</span></label>
+            <input class="pf-input" id="p-short-desc" type="text" placeholder="e.g. High-strength cement for foundations, columns and slabs">
+          </div>
+
+          <div class="pf-group span2">
+            <label class="pf-label">Full Description</label>
+            <textarea class="pf-textarea" id="p-description" rows="4" placeholder="Detailed product info — features, uses, sizes, certifications…"></textarea>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         SECTION 2 — PRICING & STOCK
+    ════════════════════════════════════════════════════ -->
+    <div class="form-section" id="sec-pricing">
+      <div class="form-section-header" onclick="toggleSection('sec-pricing')">
+        <div class="section-icon"><i class="fa fa-tag"></i></div>
+        <h3>Pricing &amp; Stock <span class="sec-sub">Price, discount, quantity</span></h3>
+        <i class="fa fa-chevron-down sec-toggle"></i>
+      </div>
+      <div class="form-section-body">
+        <div class="pf-grid thirds">
+
+          <div class="pf-group">
+            <label class="pf-label">Selling Price (KES) <span class="req">*</span></label>
+            <div class="pf-input-prefix">
+              <span class="pf-prefix-label">KES</span>
+              <input type="number" id="p-price" placeholder="1500" min="0">
+            </div>
+          </div>
+
+          <div class="pf-group">
+            <label class="pf-label">Compare-at Price <span class="hint">(original)</span></label>
+            <div class="pf-input-prefix">
+              <span class="pf-prefix-label">KES</span>
+              <input type="number" id="p-compare-price" placeholder="1800" min="0">
+            </div>
+            <span class="pf-hint">Shows as strikethrough — auto-calculates discount %</span>
+          </div>
+
+          <div class="pf-group">
+            <label class="pf-label">Discount % <span class="hint">(or auto)</span></label>
+            <div class="pf-input-prefix">
+              <span class="pf-prefix-label">%</span>
+              <input type="number" id="p-discount" placeholder="15" min="0" max="99" oninput="updateDiscPreview()">
+            </div>
+          </div>
+
+          <div class="pf-group">
+            <label class="pf-label">Offer Badge Text</label>
+            <input class="pf-input" id="p-offerText" type="text" placeholder="e.g. BEST DEAL or 2-FOR-1">
+            <span id="badge-preview" style="display:none;margin-top:6px;background:#e53935;color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:4px"></span>
+          </div>
+
+          <div class="pf-group">
+            <label class="pf-label">Stock Quantity <span class="req">*</span></label>
+            <input class="pf-input" id="p-stock" type="number" placeholder="50" min="0">
+          </div>
+
+          <div class="pf-group">
+            <label class="pf-label">Low Stock Alert</label>
+            <input class="pf-input" id="p-low-stock" type="number" placeholder="5" min="1">
+            <span class="pf-hint">Show "Only X left" warning below this number</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         SECTION 3 — IMAGES (Cloudinary)
+    ════════════════════════════════════════════════════ -->
+    <div class="form-section" id="sec-images">
+      <div class="form-section-header" onclick="toggleSection('sec-images')">
+        <div class="section-icon"><i class="fa fa-images"></i></div>
+        <h3>Product Images <span class="sec-sub">Hosted on Cloudinary — works on Netlify</span></h3>
+        <i class="fa fa-chevron-down sec-toggle"></i>
+      </div>
+      <div class="form-section-body">
+
+        <div id="cloudinary-setup-banner">
+          <i class="fa fa-cloud-upload-alt" style="color:var(--amber);font-size:20px;margin-top:2px;flex-shrink:0"></i>
+          <div style="flex:1">
+            <strong>Set your Cloudinary Cloud Name to enable 1-click uploads</strong>
+            <span>Free account at <a href="https://cloudinary.com" target="_blank">cloudinary.com</a> → copy your Cloud Name from the dashboard → paste below</span>
+            <div class="cld-setup-inputs">
+              <input id="cloudinary-cloud-name" class="pf-input" type="text" placeholder="Cloud Name (e.g. mfs-hardware)" oninput="saveCloudName()">
+              <input id="cloudinary-preset" class="pf-input" type="text" placeholder="Upload preset (mfs_products)" oninput="saveCloudName()">
+              <button onclick="testCloudinary()" class="btn btn-primary btn-sm"><i class="fa fa-check"></i> Save</button>
+            </div>
+            <div id="cloud-status"></div>
+          </div>
+        </div>
+
+        <!-- IMAGE SLOTS GRID -->
+        <div class="img-upload-grid" id="imgPreviewGrid">
+          <div class="img-slot" id="imgSlot0">
+            <span class="img-slot-label">Main</span>
+            <div class="img-slot-placeholder"><i class="fa fa-image"></i><span>Main Image</span></div>
+            <div class="img-slot-overlay">
+              <button onclick="event.stopPropagation();openCloudinary(0)" style="background:#ff6600;color:#fff">☁ Change</button>
+              <button onclick="event.stopPropagation();clearImg(0)">✕ Remove</button>
+            </div>
+          </div>
+          <div class="img-slot" id="imgSlot1">
+            <div class="img-slot-placeholder"><i class="fa fa-plus"></i><span>Angle / Side</span></div>
+            <div class="img-slot-overlay">
+              <button onclick="event.stopPropagation();openCloudinary(1)" style="background:#ff6600;color:#fff">☁ Change</button>
+              <button onclick="event.stopPropagation();clearImg(1)">✕ Remove</button>
+            </div>
+          </div>
+          <div class="img-slot" id="imgSlot2">
+            <div class="img-slot-placeholder"><i class="fa fa-plus"></i><span>In Use / Detail</span></div>
+            <div class="img-slot-overlay">
+              <button onclick="event.stopPropagation();openCloudinary(2)" style="background:#ff6600;color:#fff">☁ Change</button>
+              <button onclick="event.stopPropagation();clearImg(2)">✕ Remove</button>
+            </div>
+          </div>
+          <div class="img-slot" id="imgSlot3">
+            <div class="img-slot-placeholder"><i class="fa fa-plus"></i><span>Packaging / Label</span></div>
+            <div class="img-slot-overlay">
+              <button onclick="event.stopPropagation();openCloudinary(3)" style="background:#ff6600;color:#fff">☁ Change</button>
+              <button onclick="event.stopPropagation();clearImg(3)">✕ Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- UPLOAD BUTTONS ROW -->
+        <div style="display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap">
+          <button onclick="openCloudinary(0)" class="cld-upload-btn main-slot"><i class="fa fa-cloud-upload-alt"></i> Upload Main Image <span style="font-size:10px;opacity:.8">(required)</span></button>
+          <button onclick="openCloudinary(1)" class="cld-upload-btn"><i class="fa fa-plus"></i> Image 2</button>
+          <button onclick="openCloudinary(2)" class="cld-upload-btn"><i class="fa fa-plus"></i> Image 3</button>
+          <button onclick="openCloudinary(3)" class="cld-upload-btn"><i class="fa fa-plus"></i> Image 4</button>
+        </div>
+
+        <!-- URL INPUTS (also editable manually) -->
+        <div class="img-url-inputs">
+          <div class="img-url-row">
+            <span class="img-num">1</span>
+            <input class="pf-input" id="img0" type="text" placeholder="Cloudinary URL auto-fills here after upload — or paste any URL" oninput="previewImg(0)">
+          </div>
+          <div class="img-url-row">
+            <span class="img-num" style="background:#aaa">2</span>
+            <input class="pf-input" id="img1" type="text" placeholder="Image 2 URL" oninput="previewImg(1)">
+          </div>
+          <div class="img-url-row">
+            <span class="img-num" style="background:#aaa">3</span>
+            <input class="pf-input" id="img2" type="text" placeholder="Image 3 URL" oninput="previewImg(2)">
+          </div>
+          <div class="img-url-row">
+            <span class="img-num" style="background:#aaa">4</span>
+            <input class="pf-input" id="img3" type="text" placeholder="Image 4 URL" oninput="previewImg(3)">
+          </div>
+        </div>
+
+        <div class="img-tips">
+          <strong><i class="fa fa-lightbulb"></i> Image Quality Tips (Jumia/Kilimall standard):</strong><br>
+          ✅ White or light grey background &nbsp;|&nbsp; ✅ Square crop (1:1) &nbsp;|&nbsp; ✅ Min 800×800px &nbsp;|&nbsp; ✅ Product fills 70–80% of frame<br>
+          ✅ Bright, even lighting — no shadows &nbsp;|&nbsp; ✅ No watermarks or text overlays
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         SECTION 4 — SPECIFICATIONS
+    ════════════════════════════════════════════════════ -->
+    <div class="form-section" id="sec-specs">
+      <div class="form-section-header" onclick="toggleSection('sec-specs')">
+        <div class="section-icon"><i class="fa fa-list-ul"></i></div>
+        <h3>Specifications <span class="sec-sub">Technical details shown on product page</span></h3>
+        <i class="fa fa-chevron-down sec-toggle"></i>
+      </div>
+      <div class="form-section-body">
+        <p class="pf-hint" style="margin-bottom:14px">Add key technical details — click a chip to add quickly, then fill in the value.</p>
+
+        <div class="spec-presets" id="specPresets">
+          <span class="spec-preset-chip" onclick="addSpecPreset('Weight','')">Weight</span>
+          <span class="spec-preset-chip" onclick="addSpecPreset('Size','')">Size</span>
+          <span class="spec-preset-chip" onclick="addSpecPreset('Grade','')">Grade</span>
+          <span class="spec-preset-chip" onclick="addSpecPreset('Colour','')">Colour</span>
+          <span class="spec-preset-chip" onclick="addSpecPreset('Material','')">Material</span>
+          <span class="spec-preset-chip" onclick="addSpecPreset('Brand','')">Brand</span>
+          <span class="spec-preset-chip" onclick="addSpecPreset('Coverage','')">Coverage</span>
+          <span class="spec-preset-chip" onclick="addSpecPreset('Finish','')">Finish</span>
+          <span class="spec-preset-chip" onclick="addSpecPreset('Voltage','')">Voltage</span>
+          <span class="spec-preset-chip" onclick="addSpecPreset('Power','')">Power (W)</span>
+          <span class="spec-preset-chip" onclick="addSpecPreset('Dimensions','')">Dimensions</span>
+          <span class="spec-preset-chip" onclick="addSpecPreset('Country of Origin','Kenya')">Origin</span>
+        </div>
+
+        <div class="specs-builder" id="specsBuilder"></div>
+
+        <button class="add-row-btn" onclick="addSpecRow()">
+          <i class="fa fa-plus"></i> Add Specification
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         SECTION 5 — VARIANTS
+    ════════════════════════════════════════════════════ -->
+    <div class="form-section" id="sec-variants">
+      <div class="form-section-header" onclick="toggleSection('sec-variants')">
+        <div class="section-icon"><i class="fa fa-layer-group"></i></div>
+        <h3>Variants <span class="sec-sub" id="variantModeLabel">Simple mode</span></h3>
+        <i class="fa fa-chevron-down sec-toggle"></i>
+      </div>
+      <div class="form-section-body">
+
+        <!-- MODE SWITCHER -->
+        <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center">
+          <button type="button" id="modeSimpleBtn" onclick="setVariantMode('simple')"
+            style="display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:2px solid #ff6600;background:#ff6600;color:#fff;font-family:inherit">
+            <i class="fa fa-list"></i> Simple Mode
+          </button>
+          <button type="button" id="modeMatrixBtn" onclick="setVariantMode('matrix')"
+            style="display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:2px solid #e9eaef;background:#fff;color:#5c6070;font-family:inherit">
+            <i class="fa fa-th"></i> Matrix Mode
+          </button>
+          <span style="font-size:12px;color:#9ba3b4;margin-left:4px">
+            — Use Matrix for products with multiple attributes e.g. Brand × Size
+          </span>
+        </div>
+
+        <!-- ═══ SIMPLE MODE ═══ -->
+        <div id="simpleVariantPanel">
+          <p class="pf-hint" style="margin-bottom:16px">Add one card per variant. Good for simple products: e.g. Cement (Simba / Bamburi / EA), Paint (Matt / Gloss)</p>
+          <div class="variants-builder" id="variantsBuilder"></div>
+          <button class="add-row-btn" onclick="addVariantRow()">
+            <i class="fa fa-plus"></i> Add Variant
+          </button>
+        </div>
+
+        <!-- ═══ MATRIX MODE ═══ -->
+        <div id="matrixVariantPanel" style="display:none">
+
+          <!-- WHAT IS MATRIX -->
+          <div style="background:#fff7f0;border:1.5px solid #fed7aa;border-radius:10px;padding:14px 18px;margin-bottom:18px;font-size:13px;color:#7c2d12">
+            <strong>How Matrix Mode works:</strong>
+            <span style="color:#92400e"> Define your attributes (e.g. Brand, Capacity) → add their values → click <strong>Generate Matrix</strong> → fill in price &amp; stock per row. Done.</span>
+          </div>
+
+          <!-- ATTRIBUTE BUILDER -->
+          <div style="margin-bottom:18px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+              <strong style="font-size:14px;color:#1e2330">Step 1 — Define Attributes</strong>
+              <button type="button" onclick="addAttributeRow()"
+                style="display:inline-flex;align-items:center;gap:5px;padding:5px 13px;background:#f7f8fc;border:1.5px solid #e9eaef;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;color:#1e2330;font-family:inherit">
+                <i class="fa fa-plus"></i> Add Attribute
+              </button>
+              <button type="button" onclick="aiSuggestAttributes()"
+                style="display:inline-flex;align-items:center;gap:5px;padding:5px 13px;background:linear-gradient(135deg,#f97316,#ef4444);border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;font-family:inherit">
+                <i class="fa fa-wand-magic-sparkles"></i> AI Suggest
+              </button>
+            </div>
+            <div id="attributeBuilder" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+
+          <!-- GENERATE BUTTON -->
+          <div style="margin-bottom:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <strong style="font-size:14px;color:#1e2330">Step 2 — Generate Combinations</strong>
+            <button type="button" onclick="generateMatrix()"
+              style="display:inline-flex;align-items:center;gap:7px;padding:10px 22px;background:linear-gradient(135deg,#ff6600,#e05500);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">
+              <i class="fa fa-th"></i> Generate Matrix
+            </button>
+            <span id="matrixCount" style="font-size:12px;color:#9ba3b4"></span>
+          </div>
+
+          <!-- MATRIX TABLE -->
+          <div id="matrixTableWrap" style="display:none">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+              <strong style="font-size:14px;color:#1e2330">Step 3 — Fill Price &amp; Stock</strong>
+              <button type="button" onclick="aiSuggestMatrixPrices()"
+                style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;background:linear-gradient(135deg,#f97316,#ef4444);border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;font-family:inherit">
+                <i class="fa fa-wand-magic-sparkles"></i> AI Suggest Prices
+              </button>
+              <button type="button" onclick="bulkSetStock()"
+                style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;background:#f7f8fc;border:1.5px solid #e9eaef;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;color:#1e2330;font-family:inherit">
+                <i class="fa fa-boxes"></i> Bulk Set Stock
+              </button>
+            </div>
+            <div style="overflow-x:auto;border-radius:10px;border:1.5px solid #e9eaef">
+              <table id="matrixTable" style="width:100%;border-collapse:collapse;font-size:13px">
+                <thead id="matrixHead" style="background:#f7f8fc"></thead>
+                <tbody id="matrixBody"></tbody>
+              </table>
+            </div>
+            <p style="font-size:11.5px;color:#9ba3b4;margin-top:8px">
+              <i class="fa fa-info-circle"></i> Uncheck <strong>Active</strong> on rows you don't stock yet. SKU is auto-generated but you can edit it.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         SECTION 6 — TAGS & VISIBILITY
+    ════════════════════════════════════════════════════ -->
+    <div class="form-section" id="sec-tags">
+      <div class="form-section-header" onclick="toggleSection('sec-tags')">
+        <div class="section-icon"><i class="fa fa-eye"></i></div>
+        <h3>Tags &amp; Visibility <span class="sec-sub">Active, featured, flash sale</span></h3>
+        <i class="fa fa-chevron-down sec-toggle"></i>
+      </div>
+      <div class="form-section-body">
+        <div class="toggle-row">
+          <div class="toggle-item" id="tog-active" onclick="toggleTag('active')" title="Show on storefront">
+            <div class="toggle-icon" style="background:#e8f5e9;color:#2e7d32"><i class="fa fa-check-circle"></i></div>
+            <div class="toggle-text"><strong>Active</strong><span>Show on storefront</span></div>
+            <div class="toggle-switch"></div>
+          </div>
+          <div class="toggle-item" id="tog-featured" onclick="toggleTag('featured')" title="Show in featured section">
+            <div class="toggle-icon" style="background:#fff3e0;color:#e65100"><i class="fa fa-star"></i></div>
+            <div class="toggle-text"><strong>Featured</strong><span>Homepage spotlight</span></div>
+            <div class="toggle-switch"></div>
+          </div>
+          <div class="toggle-item" id="tog-newArrival" onclick="toggleTag('newArrival')" title="Show new arrival badge">
+            <div class="toggle-icon" style="background:#f3e5f5;color:#7b1fa2"><i class="fa fa-sparkles"></i></div>
+            <div class="toggle-text"><strong>New Arrival</strong><span>Shows NEW badge</span></div>
+            <div class="toggle-switch"></div>
+          </div>
+          <div class="toggle-item" id="tog-bestSeller" onclick="toggleTag('bestSeller')" title="Best seller badge">
+            <div class="toggle-icon" style="background:#e3f2fd;color:#1565c0"><i class="fa fa-trophy"></i></div>
+            <div class="toggle-text"><strong>Best Seller</strong><span>Top-selling badge</span></div>
+            <div class="toggle-switch"></div>
+          </div>
+          <div class="toggle-item" id="tog-flash" onclick="toggleTag('flash')" title="Flash sale">
+            <div class="toggle-icon" style="background:#fff8e1;color:#f57f17"><i class="fa fa-bolt"></i></div>
+            <div class="toggle-text"><strong>Flash Sale ⚡</strong><span>Limited time deal</span></div>
+            <div class="toggle-switch"></div>
+          </div>
+        </div>
+
+        <div id="flash-opts">
+          <label class="pf-label" style="margin-bottom:10px"><i class="fa fa-clock" style="color:var(--amber)"></i> Flash Sale Duration</label>
+          <div style="display:flex;gap:10px;align-items:center">
+            <input class="pf-input" id="p-flash-hours" type="number" placeholder="6" min="1" style="width:100px">
+            <span class="pf-hint">hours from now</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAVE BAR -->
+    <div class="form-section" style="border-color:#ff6600">
+      <div class="form-save-bar">
+        <span class="save-hint" id="saveHint">Fill in all required fields (*) then save</span>
+        <button class="btn btn-secondary" onclick="resetProductForm()"><i class="fa fa-rotate-left"></i> Reset Form</button>
+        <button id="add-product-btn" class="btn btn-primary btn-lg" onclick="saveProduct()">
+          <i class="fa fa-cloud-upload-alt"></i> Save Product to Firebase
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         PRODUCT TABLE
+    ════════════════════════════════════════════════════ -->
+    <div class="admin-card" style="margin-top:24px">
+      <div class="admin-card-header">
+        <div class="admin-card-title"><i class="fa fa-boxes-stacked"></i> Product Catalogue <span id="prod-count-badge" style="background:#ff6600;color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:8px;font-weight:700"></span></div>
+        <div class="filters-row">
+          <input type="text" id="admin-search" placeholder="🔍  Search…" oninput="renderTable()">
+          <select id="cat-filter" onchange="renderTable()">
+            <option value="">All Categories</option>
+            <option value="Tools">Tools</option>
+            <option value="Paints">Paints</option>
+            <option value="Tiles">Tiles</option>
+            <option value="Cement">Cement &amp; Steel</option>
+            <option value="Plumbing">Plumbing</option>
+            <option value="Electrical">Electrical</option>
+            <option value="Roofing">Roofing</option>
+            <option value="Welding">Welding</option>
+            <option value="Safety">Safety</option>
+            <option value="Ceiling">Ceiling</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Category</th>
+              <th>Stock</th>
+              <th>Tags</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-products">
+            <tr><td colspan="7" class="table-empty-state">
+              <i class="fa fa-spinner fa-spin"></i>
+              <strong>Loading products from Firebase…</strong>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /admin-content -->
+</main>
+
+<script>
+  function openSidebar(){document.getElementById("adminSidebar").classList.add("open");document.getElementById("sidebarOverlay").classList.add("open");}
+  function closeSidebar(){document.getElementById("adminSidebar").classList.remove("open");document.getElementById("sidebarOverlay").classList.remove("open");}
+
+  function toggleSection(id){
+    const s=document.getElementById(id);
+    s.classList.toggle("collapsed");
+  }
+</script>
+<script type="module" src="assets/02js/admin-product-list.js?v=2"></script>
+<script src="assets/02js/admin-ai-assist.js" defer></script>
+</body>
+</html>

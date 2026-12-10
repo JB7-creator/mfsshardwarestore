@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MFS Hardware Store — Feel My Style</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --brand:#ff6600;--brand-dark:#e05500;--brand-light:#fff3eb;
+      --black:#111;--dark:#222;--gray:#666;--light:#f5f5f5;
+      --border:#e8e8e8;--white:#fff;--danger:#e53935;
+      --font:'Inter',sans-serif;
+    }
+    body{font-family:var(--font);background:#f5f5f5;color:var(--dark);font-size:14px;line-height:1.5}
+    a{text-decoration:none;color:inherit}
+    img{display:block}
+    button{font-family:var(--font);cursor:pointer}
+
+    /* TOP BAR */
+    .top-bar{background:var(--black);color:#ccc;font-size:12px;padding:6px 0}
+    .top-bar-inner{max-width:1280px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px}
+    .top-bar a{color:#ccc;margin-left:15px;transition:color .2s}
+    .top-bar a:hover{color:var(--brand)}
+    .top-bar-left{display:flex;align-items:center;gap:5px}
+    .top-bar-left span{color:var(--brand);font-weight:600}
+
+    /* HEADER */
+    .main-header{background:var(--white);box-shadow:0 2px 8px rgba(0,0,0,.08);position:sticky;top:0;z-index:1000}
+    .header-main{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:20px}
+    .logo-wrap{display:flex;flex-direction:column;line-height:1.1;min-width:150px}
+    .logo-name{font-size:20px;font-weight:800;color:var(--brand);letter-spacing:-.5px}
+    .logo-motto{font-size:11px;color:var(--gray)}
+    .search-bar{flex:1;display:flex;max-width:620px;border:2px solid var(--brand);border-radius:6px;overflow:hidden}
+    .search-bar select{padding:0 10px;border:none;border-right:1px solid #ddd;background:#f9f9f9;font-size:13px;outline:none;min-width:130px}
+    .search-bar input{flex:1;padding:11px 14px;border:none;outline:none;font-size:14px;font-family:var(--font)}
+    .search-bar button{padding:0 20px;background:var(--brand);color:#fff;border:none;font-size:16px;transition:background .2s}
+    .search-bar button:hover{background:var(--brand-dark)}
+    .header-icons{display:flex;align-items:center;gap:6px;margin-left:auto}
+    .icon-btn{display:flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:6px;transition:background .2s;color:var(--dark);gap:3px;min-width:54px}
+    .icon-btn:hover{background:var(--light);color:var(--brand)}
+    .icon-btn i{font-size:20px}
+    .icon-btn span{font-size:11px;font-weight:500}
+    .cart-wrap{position:relative}
+    .cart-badge{position:absolute;top:2px;right:6px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+    .wa-btn{display:flex;align-items:center;gap:6px;background:#25D366;color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;font-weight:700;transition:background .2s;white-space:nowrap}
+    .wa-btn:hover{background:#1ebe5d;color:#fff}
+
+    /* CATEGORY NAV */
+    .cat-nav{background:var(--brand)}
+    .cat-nav-inner{max-width:1280px;margin:0 auto;padding:0 20px;display:flex;overflow-x:auto;scrollbar-width:none}
+    .cat-nav-inner::-webkit-scrollbar{display:none}
+    .cat-link{display:flex;align-items:center;gap:7px;color:#fff;font-size:13px;font-weight:500;padding:11px 16px;white-space:nowrap;border-right:1px solid rgba(255,255,255,.15);transition:background .2s}
+    .cat-link:hover{background:rgba(0,0,0,.15)}
+    .cat-link i{font-size:15px;opacity:.9}
+
+    /* HERO */
+    .hero-section{max-width:1280px;margin:15px auto;padding:0 20px;display:flex;gap:12px}
+    .banner-slider{flex:1;border-radius:10px;overflow:hidden;position:relative;background:#eee;min-height:320px}
+    .slides{display:flex;height:100%;transition:transform .6s ease-in-out}
+    .slide{min-width:100%;position:relative}
+    .slide img{width:100%;height:320px;object-fit:cover}
+    .slide-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(to right,rgba(0,0,0,.6) 0%,transparent 60%);display:flex;flex-direction:column;justify-content:center;padding:40px;color:#fff}
+    .slide-tag{font-size:11px;font-weight:700;background:var(--brand);color:#fff;padding:4px 10px;border-radius:4px;width:fit-content;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+    .slide-overlay h2{font-size:26px;font-weight:800;line-height:1.2;margin-bottom:8px;max-width:280px}
+    .slide-overlay p{font-size:13px;opacity:.9;margin-bottom:18px}
+    .slide-cta{background:var(--brand);color:#fff;border:none;padding:10px 22px;border-radius:6px;font-weight:700;font-size:14px;width:fit-content;transition:background .2s;display:inline-block}
+    .slide-cta:hover{background:var(--brand-dark)}
+    .sl-prev,.sl-next{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;background:rgba(255,255,255,.9);border:none;border-radius:50%;font-size:15px;color:var(--dark);display:flex;align-items:center;justify-content:center;z-index:5;transition:background .2s}
+    .sl-prev{left:12px}.sl-next{right:12px}
+    .sl-prev:hover,.sl-next:hover{background:#fff}
+    .slider-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:5}
+    .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer;transition:background .3s,transform .2s}
+    .dot.active{background:var(--brand);transform:scale(1.3)}
+    .side-banners{display:flex;flex-direction:column;gap:12px;width:235px}
+    .side-banner{border-radius:10px;overflow:hidden;flex:1;position:relative;min-height:150px}
+    .side-banner img{width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
+    .side-banner:hover img{transform:scale(1.04)}
+    .side-label{position:absolute;bottom:10px;left:12px;background:rgba(0,0,0,.7);color:#fff;padding:4px 10px;border-radius:4px;font-size:12px;font-weight:600}
+
+    /* TRUST STRIP */
+    .trust-strip{background:var(--white);border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:15px}
+    .trust-inner{max-width:1280px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap}
+    .trust-item{display:flex;align-items:center;gap:12px;padding:14px 10px;flex:1;min-width:180px;border-right:1px solid var(--border)}
+    .trust-item:last-child{border-right:none}
+    .trust-icon{width:42px;height:42px;background:var(--brand-light);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--brand);font-size:18px;flex-shrink:0}
+    .trust-text strong{display:block;font-size:13px;font-weight:700;color:var(--dark)}
+    .trust-text span{font-size:11px;color:var(--gray)}
+
+    /* SECTION HEADER */
+    .sec-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .sec-title{display:flex;align-items:center;gap:10px}
+    .sec-title h2{font-size:20px;font-weight:800;color:var(--dark)}
+    .title-bar{width:4px;height:24px;background:var(--brand);border-radius:2px}
+    .see-all{font-size:13px;color:var(--brand);font-weight:600;display:flex;align-items:center;gap:5px;transition:gap .2s}
+    .see-all:hover{gap:8px}
+
+    /* CATEGORIES */
+    .categories-section{max-width:1280px;margin:0 auto 20px;padding:0 20px}
+    .cats-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+    .cat-card{background:var(--white);border-radius:10px;border:1px solid var(--border);transition:box-shadow .3s,transform .3s;display:flex;flex-direction:column;align-items:center;padding:16px 10px 12px;gap:8px;text-align:center}
+    .cat-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.1);transform:translateY(-4px)}
+    .cat-icon{width:56px;height:56px;background:var(--brand-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;transition:background .3s}
+    .cat-card:hover .cat-icon{background:var(--brand)}
+    .cat-name{font-size:13px;font-weight:600;color:var(--dark)}
+    .cat-sub{font-size:11px;color:var(--gray)}
+
+    /* FLASH SALE */
+    .flash-section{max-width:1280px;margin:0 auto 20px;padding:0 20px}
+    .flash-hdr{display:flex;align-items:center;gap:16px;margin-bottom:16px;background:var(--white);padding:14px 20px;border-radius:10px;border:1px solid var(--border);flex-wrap:wrap}
+    .flash-title{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800}
+    .flash-timer-wrap{display:flex;align-items:center;gap:8px;margin-left:auto}
+    .timer-lbl{font-size:12px;color:var(--gray);font-weight:500}
+    .timer-blocks{display:flex;align-items:center;gap:4px}
+    .t-block{background:var(--dark);color:#fff;font-size:18px;font-weight:800;padding:6px 10px;border-radius:6px;min-width:44px;text-align:center}
+    .t-colon{font-size:18px;font-weight:800;color:var(--dark)}
+    .flash-all{font-size:13px;color:var(--brand);font-weight:600;margin-left:12px}
+    .flash-track{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+    .flash-track::-webkit-scrollbar{display:none}
+    .flash-card{min-width:175px;background:var(--white);border-radius:10px;padding:12px;border:1px solid var(--border);transition:box-shadow .3s,transform .3s;cursor:pointer}
+    .flash-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.1);transform:translateY(-3px)}
+    .fc-img{position:relative;height:125px;background:var(--light);border-radius:8px;overflow:hidden;margin-bottom:10px}
+    .fc-img img{width:100%;height:100%;object-fit:contain}
+    .disc-badge{position:absolute;top:6px;left:6px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:4px}
+    .fc-stock{height:4px;background:#eee;border-radius:2px;margin-bottom:8px;overflow:hidden}
+    .fc-fill{height:100%;background:var(--danger);border-radius:2px}
+    .flash-card h4{font-size:13px;font-weight:600;color:var(--dark);margin-bottom:5px;height:34px;overflow:hidden;line-height:1.3}
+    .f-price-new{font-size:15px;font-weight:800;color:var(--danger)}
+    .f-price-old{font-size:12px;color:#aaa;text-decoration:line-through;margin-left:5px}
+    .flash-add{width:100%;margin-top:8px;padding:8px;background:var(--brand);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;transition:background .2s}
+    .flash-add:hover{background:var(--brand-dark)}
+
+    /* BRANDS */
+    .brands-section{max-width:1280px;margin:0 auto 20px;padding:0 20px}
+    .brands-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+    .brand-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:18px;display:flex;align-items:center;justify-content:center;height:88px;transition:box-shadow .3s,transform .3s}
+    .brand-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.1);transform:translateY(-3px)}
+    .brand-card img{max-width:100%;max-height:52px;object-fit:contain;filter:grayscale(30%);transition:filter .3s}
+    .brand-card:hover img{filter:grayscale(0%)}
+
+    /* FEATURED PRODUCTS */
+    .products-section{max-width:1280px;margin:0 auto 20px;padding:0 20px}
+    .product-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+    .product-card{background:var(--white);border-radius:10px;border:1px solid var(--border);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .3s,transform .3s}
+    .product-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.1);transform:translateY(-4px)}
+    .p-img{position:relative;height:168px;background:var(--light);overflow:hidden;cursor:pointer}
+    .p-img img{width:100%;height:100%;object-fit:contain;transition:transform .4s ease;padding:10px}
+    .product-card:hover .p-img img{transform:scale(1.08)}
+    .p-disc{position:absolute;top:8px;left:8px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px}
+    .p-wish{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;color:#ccc;cursor:pointer;transition:color .2s}
+    .p-wish:hover,.p-wish.active{color:var(--danger)}
+    .p-body{padding:12px;display:flex;flex-direction:column;flex:1}
+    .p-brand{font-size:11px;color:var(--gray);font-weight:500;margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px}
+    .p-name{font-size:13px;font-weight:600;color:var(--dark);line-height:1.4;margin-bottom:5px;height:36px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+    .p-stars{display:flex;align-items:center;gap:4px;margin-bottom:8px}
+    .stars{color:#FFB800;font-size:12px}
+    .rev-count{font-size:11px;color:var(--gray)}
+    .p-price{margin-top:auto;margin-bottom:10px}
+    .price-new{font-size:17px;font-weight:800;color:var(--danger)}
+    .price-old{font-size:12px;color:#aaa;text-decoration:line-through;margin-left:5px}
+    .p-cart-btn{width:100%;padding:9px;background:var(--brand);color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:700;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+    .p-cart-btn:hover{background:var(--brand-dark)}
+
+    /* WHY US */
+    .why-section{background:var(--white);border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:20px}
+    .why-inner{max-width:1280px;margin:0 auto;padding:30px 20px}
+    .why-inner h2{font-size:20px;font-weight:800;margin-bottom:20px;text-align:center}
+    .why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+    .why-card{display:flex;align-items:flex-start;gap:14px;padding:18px;background:var(--light);border-radius:10px;border:1px solid var(--border);transition:box-shadow .3s}
+    .why-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.08)}
+    .why-icon{width:44px;height:44px;background:var(--brand-light);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--brand);font-size:20px;flex-shrink:0}
+    .why-text strong{display:block;font-size:14px;font-weight:700;margin-bottom:3px}
+    .why-text p{font-size:12px;color:var(--gray);line-height:1.4}
+
+    /* FOOTER */
+    .footer{background:#1a1a1a;color:#ccc}
+    .footer-top{max-width:1280px;margin:0 auto;padding:40px 20px 30px;display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:40px}
+    .f-logo{font-size:22px;font-weight:800;color:var(--brand);display:block;margin-bottom:10px}
+    .footer-brand p{font-size:13px;line-height:1.6;color:#999;margin-bottom:16px}
+    .socials{display:flex;gap:10px}
+    .soc-btn{width:36px;height:36px;border-radius:50%;background:#333;color:#ccc;display:flex;align-items:center;justify-content:center;font-size:14px;transition:background .2s,color .2s}
+    .soc-btn:hover{background:var(--brand);color:#fff}
+    .footer-col h4{font-size:14px;font-weight:700;color:#fff;margin-bottom:16px}
+    .footer-col a{display:block;font-size:13px;color:#999;margin-bottom:9px;transition:color .2s}
+    .footer-col a:hover{color:var(--brand)}
+    .f-contact{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:13px;color:#999}
+    .f-contact i{color:var(--brand);width:18px}
+    .f-wa-btn{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff;padding:10px 18px;border-radius:6px;font-size:13px;font-weight:700;margin-top:10px;transition:background .2s}
+    .f-wa-btn:hover{background:#1ebe5d;color:#fff}
+    .footer-bottom{border-top:1px solid #333;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;max-width:1280px;margin:0 auto;font-size:12px;color:#666;flex-wrap:wrap;gap:10px}
+    .pay-badges{display:flex;align-items:center;gap:8px}
+    .pay-b{background:#333;color:#ccc;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--dark);color:#fff;padding:11px 20px;border-radius:8px;font-size:13px;font-weight:500;opacity:0;z-index:9999;transition:all .3s ease;white-space:nowrap}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    /* RESPONSIVE */
+    @media(max-width:1100px){
+      .product-grid{grid-template-columns:repeat(4,1fr)}
+      .cats-grid{grid-template-columns:repeat(4,1fr)}
+    }
+    @media(max-width:900px){
+      .hero-section{flex-direction:column}
+      .side-banners{flex-direction:row;width:100%}
+      .footer-top{grid-template-columns:1fr 1fr}
+      .why-grid{grid-template-columns:repeat(2,1fr)}
+      .brands-grid{grid-template-columns:repeat(3,1fr)}
+    }
+    @media(max-width:768px){
+      .header-main{flex-wrap:wrap}
+      .search-bar{order:3;max-width:100%;width:100%}
+      .search-bar select{display:none}
+      .logo-wrap{min-width:unset}
+      .product-grid{grid-template-columns:repeat(2,1fr)}
+      .cats-grid{grid-template-columns:repeat(3,1fr)}
+      .top-bar{display:none}
+      .cat-link span{display:none}
+      .cat-link{padding:11px 14px}
+      .slide img{height:200px}
+      .slide-overlay h2{font-size:18px}
+    }
+    @media(max-width:480px){
+      .why-grid{grid-template-columns:1fr}
+      .footer-top{grid-template-columns:1fr;gap:24px}
+      .brands-grid{grid-template-columns:repeat(2,1fr)}
+      .cats-grid{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="top-bar-left">
+      <i class="fa fa-map-marker-alt"></i>&nbsp;Delivering to:&nbsp;<span>Muriru, Narumoru</span>
+    </div>
+    <div>
+      <a href="tel:+254716356483"><i class="fa fa-phone"></i> +254 716 356 483</a>
+      <a href="08account.html"><i class="fa fa-user"></i> Sign In</a>
+      <a href="10track-order.html"><i class="fa fa-list-alt"></i> Track Order</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN HEADER -->
+<header class="main-header">
+  <div class="header-main">
+    <a href="01index.html" class="logo-wrap">
+      <span class="logo-name">MFS Hardware</span>
+      <span class="logo-motto">Feel My Style</span>
+    </a>
+
+    <div class="search-bar">
+      <select>
+        <option>All Categories</option>
+        <option>Tools</option>
+        <option>Paints</option>
+        <option>Tiles</option>
+        <option>Cement &amp; Steel</option>
+        <option>Plumbing</option>
+        <option>Electrical</option>
+        <option>Roofing</option>
+        <option>Welding</option>
+        <option>Safety</option>
+        <option>Ceiling</option>
+      </select>
+      <input type="text" id="globalSearch" placeholder="Search tools, cement, paints..." onkeydown="if(event.key==='Enter') performSearch()">
+      <button onclick="performSearch()"><i class="fa fa-search"></i></button>
+    </div>
+
+    <div class="header-icons">
+      <a href="08account.html" class="icon-btn"><i class="fa fa-user-circle"></i><span>Account</span></a>
+      <a href="09wishlist.html" class="icon-btn"><i class="fa fa-heart"></i><span>Wishlist</span></a>
+      <a href="04cart.html" class="icon-btn cart-wrap">
+        <i class="fa fa-shopping-cart"></i><span>Cart</span>
+        <span class="cart-badge" id="cart-count">0</span>
+      </a>
+      <a href="https://wa.me/254716356483" target="_blank" class="wa-btn">
+        <i class="fab fa-whatsapp"></i> WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <!-- CATEGORY NAV -->
+  <nav class="cat-nav">
+    <div class="cat-nav-inner">
+      <a href="02products.html?category=Tools" class="cat-link"><i class="fa fa-tools"></i><span>Tools</span></a>
+      <a href="02products.html?category=Paints" class="cat-link"><i class="fa fa-paint-roller"></i><span>Paints</span></a>
+      <a href="02products.html?category=Tiles" class="cat-link"><i class="fa fa-border-all"></i><span>Tiles</span></a>
+      <a href="02products.html?category=Cement" class="cat-link"><i class="fa fa-cubes"></i><span>Cement &amp; Steel</span></a>
+      <a href="02products.html?category=Plumbing" class="cat-link"><i class="fa fa-faucet"></i><span>Plumbing</span></a>
+      <a href="02products.html?category=Electrical" class="cat-link"><i class="fa fa-bolt"></i><span>Electrical</span></a>
+      <a href="02products.html?category=Roofing" class="cat-link"><i class="fa fa-home"></i><span>Roofing</span></a>
+      <a href="02products.html?category=Welding" class="cat-link"><i class="fa fa-fire"></i><span>Welding</span></a>
+      <a href="02products.html?category=Safety" class="cat-link"><i class="fa fa-hard-hat"></i><span>Safety</span></a>
+      <a href="02products.html?category=Ceiling" class="cat-link"><i class="fa fa-layer-group"></i><span>Ceiling</span></a>
+      <a href="02products.html" class="cat-link"><i class="fa fa-th-large"></i><span>All Products</span></a>
+    </div>
+  </nav>
+</header>
+
+<!-- HERO SECTION -->
+<section class="hero-section">
+  <div class="banner-slider">
+    <div class="slides" id="bannerSlides">
+      <div class="slide">
+        <img loading="lazy" src="" >
+        <div class="slide-overlay">
+          <span class="slide-tag">Hot Deals</span>
+          <h2>Duracoat Paints — Best Prices in Muriru</h2>
+          <p>Premium quality paints for every surface</p>
+          <a href="02products.html?brand=Duracoat" class="slide-cta">Shop Now</a>
+        </div>
+      </div>
+      <div class="slide">
+        <img loading="lazy" src="">
+        <div class="slide-overlay">
+          <span class="slide-tag">Save Big</span>
+          <h2>Up to 20% Off Duracoat Products</h2>
+          <p>Limited time offer — grab yours today</p>
+          <a href="02products.html?brand=Duracoat" class="slide-cta">View Offers</a>
+        </div>
+      </div>
+      <div class="slide">
+        <img loading="lazy" src="">
+        <div class="slide-overlay">
+          <span class="slide-tag">New Arrivals</span>
+          <h2>Bosch Power Tools — Built to Last</h2>
+          <p>Professional grade tools for every builder</p>
+          <a href="02products.html?brand=Bosch" class="slide-cta">Shop Bosch</a>
+        </div>
+      </div>
+    </div>
+    <button class="sl-prev" onclick="slideChange(-1)"><i class="fa fa-chevron-left"></i></button>
+    <button class="sl-next" onclick="slideChange(1)"><i class="fa fa-chevron-right"></i></button>
+    <div class="slider-dots" id="sliderDots">
+      <span class="dot active" onclick="goToSlide(0)"></span>
+      <span class="dot" onclick="goToSlide(1)"></span>
+      <span class="dot" onclick="goToSlide(2)"></span>
+    </div>
+  </div>
+
+  <div class="side-banners">
+    <a href="11paint-studio.html" class="side-banner" style="background:linear-gradient(135deg,#1a1a2e,#0f3460);display:flex;align-items:center;justify-content:center;text-decoration:none">
+      <div style="text-align:center;padding:16px">
+        <div style="font-size:32px">🎨</div>
+        <div style="color:#ff6600;font-weight:800;font-size:15px;margin-top:6px">Paint Studio</div>
+        <div style="color:rgba(255,255,255,.7);font-size:11px;margin-top:4px">Pick colour · Get quote · Order</div>
+        <div style="background:#ff6600;color:#fff;border-radius:12px;padding:4px 12px;font-size:11px;font-weight:700;margin-top:8px;display:inline-block">Try Now →</div>
+      </div>
+    </a>
+    <a href="02products.html?category=Tools" class="side-banner" id="sideBanner2">
+      <img loading="lazy" src="assets/03images/drill.jpg" alt="Tools" id="sideBanner2Img">
+      <span class="side-label" id="sideBanner2Label">🔧 Power Tools</span>
+    </a>
+  </div>
+</section>
+
+<!-- TRUST STRIP -->
+<div class="trust-strip">
+  <div class="trust-inner">
+    <div class="trust-item">
+      <div class="trust-icon"><i class="fa fa-truck"></i></div>
+      <div class="trust-text"><strong>Fast Local Delivery</strong><span>Same-day delivery in Muriru area</span></div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon"><i class="fab fa-whatsapp"></i></div>
+      <div class="trust-text"><strong>WhatsApp Orders</strong><span>Order via +254 716 356 483</span></div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon"><i class="fa fa-mobile-alt"></i></div>
+      <div class="trust-text"><strong>MPesa Payments</strong><span>Fast &amp; secure mobile money</span></div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon"><i class="fa fa-certificate"></i></div>
+      <div class="trust-text"><strong>Genuine Products</strong><span>100% verified brands only</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="categories-section" id="categories">
+  <div class="sec-header">
+    <div class="sec-title"><div class="title-bar"></div><h2>Shop by Category</h2></div>
+    <a href="02products.html" class="see-all">View All <i class="fa fa-chevron-right"></i></a>
+  </div>
+  <div class="cats-grid">
+    <a href="02products.html?category=Tools" class="cat-card">
+      <div class="cat-icon">🔧</div><span class="cat-name">Tools</span><span class="cat-sub">Hand &amp; Power Tools</span>
+    </a>
+    <a href="02products.html?category=Paints" class="cat-card">
+      <div class="cat-icon">🎨</div><span class="cat-name">Paints</span><span class="cat-sub">Interior &amp; Exterior</span>
+    </a>
+    <a href="02products.html?category=Tiles" class="cat-card">
+      <div class="cat-icon">🏠</div><span class="cat-name">Tiles</span><span class="cat-sub">Floor &amp; Wall Tiles</span>
+    </a>
+    <a href="02products.html?category=Cement" class="cat-card">
+      <div class="cat-icon">🧱</div><span class="cat-name">Cement &amp; Steel</span><span class="cat-sub">Rods, Bars &amp; Cement</span>
+    </a>
+    <a href="02products.html?category=Plumbing" class="cat-card">
+      <div class="cat-icon">🚿</div><span class="cat-name">Plumbing</span><span class="cat-sub">Pipes, Tanks &amp; Fittings</span>
+    </a>
+    <a href="02products.html?category=Electrical" class="cat-card">
+      <div class="cat-icon">⚡</div><span class="cat-name">Electrical</span><span class="cat-sub">Cables &amp; Fittings</span>
+    </a>
+    <a href="02products.html?category=Roofing" class="cat-card">
+      <div class="cat-icon">🏗️</div><span class="cat-name">Roofing</span><span class="cat-sub">Iron Sheets &amp; Accessories</span>
+    </a>
+    <a href="02products.html?category=Welding" class="cat-card">
+      <div class="cat-icon">🔥</div><span class="cat-name">Welding</span><span class="cat-sub">Machines &amp; Electrodes</span>
+    </a>
+    <a href="02products.html?category=Safety" class="cat-card">
+      <div class="cat-icon">⛑️</div><span class="cat-name">Safety</span><span class="cat-sub">PPE &amp; Site Safety</span>
+    </a>
+    <a href="02products.html?category=Ceiling" class="cat-card">
+      <div class="cat-icon">🪟</div><span class="cat-name">Ceiling</span><span class="cat-sub">Boards &amp; Accessories</span>
+    </a>
+  </div>
+</section>
+
+<!-- FLASH SALE -->
+<section class="flash-section">
+  <div class="flash-hdr">
+    <div class="flash-title"><span style="color:#FFB800;font-size:22px;">⚡</span> Flash Sale</div>
+    <div class="flash-timer-wrap">
+      <span class="timer-lbl">Ends in:</span>
+      <div class="timer-blocks">
+        <span class="t-block" id="timer-h">00</span>
+        <span class="t-colon">:</span>
+        <span class="t-block" id="timer-m">00</span>
+        <span class="t-colon">:</span>
+        <span class="t-block" id="timer-s">00</span>
+      </div>
+    </div>
+    <a href="02products.html" class="flash-all">See All Deals <i class="fa fa-arrow-right"></i></a>
+  </div>
+  <div class="flash-track" id="flashTrack"></div>
+</section>
+
+<!-- BRANDS -->
+<section class="brands-section">
+  <div class="sec-header">
+    <div class="sec-title"><div class="title-bar"></div><h2>Brands We Trust</h2></div>
+  </div>
+  <div class="brands-grid">
+    <a href="02products.html?brand=Bosch" class="brand-card"><img loading="lazy" src="assets/03images/boschbrand.jpg" alt="Bosch"></a>
+    <a href="02products.html?brand=Duracoat" class="brand-card"><img loading="lazy" src="assets/03images/duracoatbrand.jpg" alt="Duracoat"></a>
+    <a href="02products.html?brand=Covermatt" class="brand-card"><img loading="lazy" src="assets/03images/covermattbrand.jpg" alt="Covermatt"></a>
+    <a href="02products.html?brand=Maisha" class="brand-card"><img loading="lazy" src="assets/03images/maishabrand.jpg" alt="Maisha"></a>
+    <a href="02products.html?brand=Dumuzas" class="brand-card"><img loading="lazy" src="assets/03images/dumuzasbrand.jpg" alt="Dumuzas"></a>
+  </div>
+</section>
+
+<!-- FEATURED PRODUCTS -->
+<section class="products-section">
+  <div class="sec-header">
+    <div class="sec-title"><div class="title-bar"></div><h2>Featured Products</h2></div>
+    <a href="02products.html" class="see-all">View All <i class="fa fa-chevron-right"></i></a>
+  </div>
+  <div class="product-grid" id="featuredGrid">
+    <div style="grid-column:1/-1;text-align:center;padding:40px;color:#999;font-size:14px">
+      <i class="fa fa-spinner fa-spin" style="font-size:24px;color:var(--brand);display:block;margin-bottom:10px"></i>
+      Loading products...
+    </div>
+  </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section class="why-section">
+  <div class="why-inner">
+    <h2>Why Choose MFS Hardware?</h2>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-icon"><i class="fa fa-certificate"></i></div>
+        <div class="why-text"><strong>100% Genuine Products</strong><p>We only stock verified brands. No counterfeits, ever.</p></div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon"><i class="fa fa-truck"></i></div>
+        <div class="why-text"><strong>Fast Local Delivery</strong><p>Same-day delivery available within Muriru and surrounding areas.</p></div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon"><i class="fa fa-mobile-alt"></i></div>
+        <div class="why-text"><strong>MPesa &amp; Cash Accepted</strong><p>Pay the Kenyan way. No complications, instant confirmation.</p></div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon"><i class="fa fa-headset"></i></div>
+        <div class="why-text"><strong>WhatsApp Support</strong><p>Talk directly to us on WhatsApp for orders, advice &amp; quotes.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="f-logo">MFS Hardware</span>
+      <p>Your trusted supplier for quality hardware, building materials, and construction tools in Muriru, Narumoru Town.</p>
+      <div class="socials">
+        <a href="#" class="soc-btn"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="soc-btn"><i class="fab fa-twitter"></i></a>
+        <a href="https://wa.me/254716356483" class="soc-btn"><i class="fab fa-whatsapp"></i></a>
+        <a href="#" class="soc-btn"><i class="fab fa-instagram"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="01index.html">Home</a>
+      <a href="02products.html">All Products</a>
+      <a href="04cart.html">My Cart</a>
+      <a href="05checkout.html">Checkout</a>
+      <a href="#">Track My Order</a>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <a href="02products.html?category=Tools">Tools</a>
+      <a href="02products.html?category=Paints">Paints</a>
+      <a href="02products.html?category=Tiles">Tiles</a>
+      <a href="02products.html?category=Cement">Cement &amp; Steel</a>
+      <a href="02products.html?category=Plumbing">Plumbing</a>
+      <a href="02products.html?category=Electrical">Electrical</a>
+      <a href="02products.html?category=Roofing">Roofing</a>
+      <a href="02products.html?category=Safety">Safety</a>
+      <a href="02products.html?category=Ceiling">Ceiling</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="f-contact"><i class="fa fa-map-marker-alt"></i><span>Muriru, Narumoru Town, Kenya</span></div>
+      <div class="f-contact"><i class="fa fa-phone"></i><span>+254 716 356 483</span></div>
+      <div class="f-contact"><i class="fa fa-clock"></i><span>Mon–Sat: 8:00am – 6:00pm</span></div>
+      <a href="https://wa.me/254716356483" class="f-wa-btn" target="_blank"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+     <span>© 2026 MFS Hardware Store. All rights reserved. &nbsp;|&nbsp; Developed by <a href="mailto:billyelcie7@gmail.com" style="color:#ff6600;font-weight:700;text-decoration:none;transition:opacity .2s" onmouseenter="this.style.opacity='.7'" onmouseleave="this.style.opacity='1'">Bildad Technologies</a></span>
+    <div class="pay-badges"><span>We accept:</span><span class="pay-b">MPesa</span><span class="pay-b">Cash</span></div>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script type="module" src="assets/02js/firebase.js"></script>
+<script src="assets/02js/core.js"></script>
+<script>
+// SLIDER
+let currentSlide = 0;
+const totalSlides = document.querySelectorAll('.slide').length;
+
+function goToSlide(idx) {
+  currentSlide = (idx + totalSlides) % totalSlides;
+  document.getElementById('bannerSlides').style.transform = 'translateX(-' + (currentSlide * 100) + '%)';
+  document.querySelectorAll('.dot').forEach(function(d, i) { d.classList.toggle('active', i === currentSlide); });
+}
+function slideChange(dir) { goToSlide(currentSlide + dir); }
+setInterval(function(){ slideChange(1); }, 5000);
+
+// FLASH TIMER
+var flashEnd = new Date();
+flashEnd.setHours(flashEnd.getHours() + 6);
+function updateFlashTimer() {
+  var diff = flashEnd - new Date();
+  if (diff <= 0) return;
+  var h = Math.floor(diff / 3600000);
+  var m = Math.floor((diff % 3600000) / 60000);
+  var s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('timer-h').textContent = String(h).padStart(2,'0');
+  document.getElementById('timer-m').textContent = String(m).padStart(2,'0');
+  document.getElementById('timer-s').textContent = String(s).padStart(2,'0');
+}
+setInterval(updateFlashTimer, 1000);
+updateFlashTimer();
+
+// LOAD FLASH PRODUCTS
+function loadFlashProducts(products) {
+  var track = document.getElementById('flashTrack');
+  var now = Date.now();
+  var items = (products || []).filter(function(p){
+    return p.flash && p.active !== false && p.flashEnd &&
+           (typeof p.flashEnd === 'number' ? now < p.flashEnd : now < new Date(p.flashEnd).getTime());
+  });
+  if (items.length === 0) {
+    track.innerHTML = '<p style="padding:20px;color:#999;font-style:italic;">No flash deals right now. Check back soon! ⚡</p>';
+    return;
+  }
+  track.innerHTML = items.map(function(p) {
+    var price = Number(p.price) || 0;
+    var disc  = p.discount ? Math.round(price * (1 - p.discount/100)) : price;
+    var imgs  = Array.isArray(p.images) ? p.images : (p.image ? [p.image] : []);
+    var img   = imgs[0] || 'assets/03images/placeholder.svg';
+    var stockPct = Math.min(100, Number(p.stock) || 50);
+    return '<div class="flash-card" onclick="window.location.href=\'03product.html?id='+p.id+'\'">' +
+      '<div class="fc-img"><img loading="lazy" src="'+img+'" alt="'+p.name+'" onerror="this.src=\'assets/03images/placeholder.svg\'">' +
+      (p.discount ? '<span class="disc-badge">-'+p.discount+'%</span>' : '') + '</div>' +
+      '<div class="fc-stock"><div class="fc-fill" style="width:'+(100-stockPct)+'%"></div></div>' +
+      '<h4>'+p.name+'</h4>' +
+      '<div><span class="f-price-new">KES '+disc.toLocaleString()+'</span>' +
+      (p.discount ? '<span class="f-price-old">KES '+price.toLocaleString()+'</span>' : '') + '</div>' +
+      '<button class="flash-add" onclick="event.stopPropagation();addToCartHome(\''+p.id+'\')"><i class="fa fa-cart-plus"></i> Add to Cart</button></div>';
+  }).join('');
+}
+
+// LOAD FEATURED PRODUCTS
+function loadFeaturedProducts(products) {
+  var grid = document.getElementById('featuredGrid');
+  var active = (products || []).filter(function(p){
+    return p.active === true || p.active === undefined || p.active === null;
+  });
+  // Safety net: if active filter removes everything, show all products
+  if (!active.length && products && products.length) active = products;
+  var featured = active.slice(0, 10);
+  if (!featured.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:50px;color:#999">' +
+      '<i class="fa fa-box-open" style="font-size:40px;color:#ddd;display:block;margin-bottom:15px"></i>' +
+      '<strong style="color:#555;font-size:16px">No products yet</strong><br>' +
+      '<span style="font-size:13px">Add products via the Admin panel to see them here.</span><br>' +
+      '<a href="07admin-login.html" style="display:inline-block;margin-top:15px;padding:10px 20px;background:var(--brand);color:white;border-radius:6px;font-weight:700;font-size:13px">Go to Admin Panel</a>' +
+      '</div>';
+    return;
+  }
+  grid.innerHTML = featured.map(function(p) {
+    var price = Number(p.price) || 0;
+    var disc  = p.discount ? Math.round(price * (1 - p.discount/100)) : price;
+    var imgs  = Array.isArray(p.images) ? p.images : (p.image ? [p.image] : []);
+    var img   = imgs[0] || 'assets/03images/placeholder.svg';
+    var rating = Number(p.rating) || 4;
+    var stars  = '★'.repeat(Math.round(rating)) + '☆'.repeat(5 - Math.round(rating));
+    return '<div class="product-card">' +
+      '<div class="p-img" onclick="window.location.href=\'03product.html?id='+p.id+'\'">' +
+      '<img loading="lazy" src="'+img+'" alt="'+p.name+'" onerror="this.src=\'assets/03images/placeholder.svg\'">' +
+      (p.discount ? '<span class="p-disc">-'+p.discount+'%</span>' : '') +
+      '<button class="p-wish" onclick="event.stopPropagation();toggleWishlist(\''+p.id+'\',this)"><i class="fa fa-heart"></i></button></div>' +
+      '<div class="p-body">' +
+      '<div class="p-brand">'+(p.brand||'MFS Hardware')+'</div>' +
+      '<div class="p-name">'+p.name+'</div>' +
+      '<div class="p-stars"><span class="stars">'+stars+'</span><span class="rev-count">('+( p.reviews||0)+')</span></div>' +
+      '<div class="p-price"><span class="price-new">KES '+disc.toLocaleString()+'</span>' +
+      (p.discount ? '<span class="price-old">KES '+price.toLocaleString()+'</span>' : '')+'</div>' +
+      '<button class="p-cart-btn" onclick="addToCartHome(\''+p.id+'\')"><i class="fa fa-cart-plus"></i> Add to Cart</button></div></div>';
+  }).join('');
+}
+
+// LOAD BANNERS FROM FIREBASE
+function loadBannersFromFirebase() {
+  // MFS.settings.get wraps value in {value:...}, returns the inner object
+  function applyBanners(data) {
+    if (!data) return;
+
+    // Hero slides
+    if (data.slides && data.slides.length) {
+      var active = data.slides.filter(function(s){ return s.active !== false; });
+      if (active.length) {
+        var slidesEl = document.getElementById('bannerSlides');
+        var dotsEl   = document.getElementById('sliderDots');
+        if (slidesEl) {
+          slidesEl.innerHTML = active.map(function(s) {
+            return '<div class="slide">' +
+              '<img loading="lazy" src="'+s.image+'" alt="'+(s.tag||'')+'" onerror="this.src=\'assets/03images/Duracoatoffers.jpg\'">' +
+              '<div class="slide-overlay">' +
+              (s.tag ? '<span class="slide-tag">'+s.tag+'</span>' : '') +
+              '<h2>'+s.heading+'</h2>' +
+              '<p>'+s.subtext+'</p>' +
+              '<a href="'+s.link+'" class="slide-cta">'+s.cta+'</a>' +
+              '</div></div>';
+          }).join('');
+          window.totalSlides  = active.length;
+          window.currentSlide = 0;
+        }
+        if (dotsEl) {
+          dotsEl.innerHTML = active.map(function(_,i){
+            return '<span class="dot'+(i===0?' active':'')+'" onclick="goToSlide('+i+')"></span>';
+          }).join('');
+        }
+      }
+    }
+
+    // Side banner 2
+    if (data.sideBanner && data.sideBanner.active !== false) {
+      var sb      = document.getElementById('sideBanner2');
+      var sbImg   = document.getElementById('sideBanner2Img');
+      var sbLabel = document.getElementById('sideBanner2Label');
+      if (sb && data.sideBanner.link)  sb.href = data.sideBanner.link;
+      if (sbImg && data.sideBanner.image) sbImg.src = data.sideBanner.image;
+      if (sbLabel && data.sideBanner.label) sbLabel.textContent = data.sideBanner.label;
+    }
+
+    // Brand logos
+    if (data.brands && data.brands.length) {
+      var brandCards = document.querySelectorAll('.brand-card');
+      data.brands.forEach(function(b, i) {
+        if (brandCards[i]) {
+          if (b.link) brandCards[i].href = b.link;
+          var img = brandCards[i].querySelector('img');
+          if (img && b.image) { img.src = b.image; img.alt = b.name || ''; }
+        }
+      });
+    }
+  }
+
+  // CACHE FIRST: serve saved banners instantly
+  var cachedBanners = localStorage.getItem('mfsBanners');
+  if (cachedBanners) {
+    try { applyBanners(JSON.parse(cachedBanners)); } catch(e) {}
+  }
+
+  // THEN: refresh from Firebase in background
+  function tryLoad(attempts) {
+    attempts = attempts || 0;
+    if (attempts > 20) return; // stop after 4 seconds
+    if (window.MFS && window.MFS.settings) {
+      window.MFS.settings.get('banners').then(function(data) {
+        if (data) {
+          localStorage.setItem('mfsBanners', JSON.stringify(data));
+          applyBanners(data); // update if different
+        }
+      }).catch(function(e){ console.warn('Banner load error:', e); });
+    } else {
+      setTimeout(function(){ tryLoad(attempts + 1); }, 200);
+    }
+  }
+  tryLoad();
+}
+
+// ADD TO CART (homepage)
+function addToCartHome(id) {
+  var products = window.allProducts || [];
+  var product = products.find(function(p){ return p.id === id; });
+  if (!product) return;
+  var cart = JSON.parse(localStorage.getItem('mfsCart') || '[]');
+  var existing = cart.find(function(c){ return c.id === id; });
+  var imgs = Array.isArray(product.images) ? product.images : (product.image ? [product.image] : []);
+  if (existing) { existing.quantity = (existing.quantity||existing.qty||1) + 1; delete existing.qty; }
+  else { cart.push({ id:product.id, name:product.name, brand:product.brand||'MFS Hardware', price:product.price, image:imgs[0]||'', quantity:1, discount:product.discount||0, stock:product.stock }); }
+  if (typeof saveCart === 'function') { saveCart(cart); } else { localStorage.setItem('mfsCart', JSON.stringify(cart)); updateCartCount(); }
+  showToast(product.name + ' added to cart');
+}
+
+// WISHLIST
+function toggleWishlist(id, btn) {
+  var wl = JSON.parse(localStorage.getItem('mfsWishlist') || '[]').map(function(x){
+    return typeof x === 'object' && x !== null ? String(x.id) : String(x);
+  });
+  var idx = wl.indexOf(String(id));
+  if (idx === -1) { wl.unshift(String(id)); btn.classList.add('active'); showToast('Added to wishlist'); }
+  else { wl.splice(idx,1); btn.classList.remove('active'); showToast('Removed from wishlist'); }
+  localStorage.setItem('mfsWishlist', JSON.stringify(wl));
+}
+
+// SEARCH
+function performSearch() {
+  var q = document.getElementById('globalSearch').value.trim();
+  if (!q) return;
+  window.location.href = '02products.html?search=' + encodeURIComponent(q);
+}
+
+// INIT
+document.addEventListener('DOMContentLoaded', function() {
+  updateCartCount();
+  loadBannersFromFirebase();
+  // Products loaded when Firebase fires mfsProductsReady
+  document.addEventListener('mfsProductsReady', function(e) {
+    loadFlashProducts(e.detail || []);
+    loadFeaturedProducts(e.detail || []);
+  });
+  // Fallback — localStorage after 3s
+  setTimeout(function() {
+    if (!document.getElementById('featuredGrid').querySelector('.product-card')) {
+      var local = JSON.parse(localStorage.getItem('mfsProducts') || localStorage.getItem('products') || localStorage.getItem('adminProducts') || '[]');
+      loadFlashProducts(local);
+      loadFeaturedProducts(local);
+    }
+  }, 3000);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wishlist — MFS Hardware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/01css/style.css">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div><i class="fa fa-map-marker-alt"></i>&nbsp;Delivering to:&nbsp;<span>Muriru, Narumoru</span></div>
+    <div>
+      <a href="tel:+254716356483"><i class="fa fa-phone"></i> +254 716 356 483</a>
+      <a href="08account.html"><i class="fa fa-user"></i> My Account</a>
+      <a href="10track-order.html"><i class="fa fa-list-alt"></i> Track Order</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN HEADER -->
+<header class="main-header">
+  <div class="header-main">
+    <a href="01index.html" class="logo-wrap">
+      <span class="logo-name">MFS Hardware</span>
+      <span class="logo-motto">Feel My Style</span>
+    </a>
+    <div class="search-bar">
+      <select>
+        <option>All Categories</option>
+        <option>Tools</option>
+        <option>Paints</option>
+        <option>Tiles</option>
+        <option>Cement &amp; Steel</option>
+        <option>Plumbing</option>
+        <option>Electrical</option>
+        <option>Roofing</option>
+        <option>Welding</option>
+        <option>Safety</option>
+        <option>Ceiling</option>
+      </select>
+      <input type="text" id="globalSearch" placeholder="Search tools, cement, paints..." onkeydown="if(event.key==='Enter') performSearch()">
+      <button onclick="performSearch()"><i class="fa fa-search"></i></button>
+    </div>
+    <div class="header-icons">
+      <a href="08account.html" class="icon-btn"><i class="fa fa-user-circle"></i><span>Account</span></a>
+      <a href="09wishlist.html" class="icon-btn active-icon"><i class="fa fa-heart"></i><span>Wishlist</span></a>
+      <a href="04cart.html" class="icon-btn cart-wrap">
+        <i class="fa fa-shopping-cart"></i><span>Cart</span>
+        <span class="cart-badge" id="cart-count">0</span>
+      </a>
+      <a href="https://wa.me/254716356483" target="_blank" class="wa-btn"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+    </div>
+  </div>
+  <nav class="cat-nav">
+    <div class="cat-nav-inner">
+           <a href="02products.html?category=Tools" class="cat-link"><i class="fa fa-tools"></i><span>Tools</span></a>
+      <a href="02products.html?category=Paints" class="cat-link"><i class="fa fa-paint-roller"></i><span>Paints</span></a>
+      <a href="02products.html?category=Tiles" class="cat-link"><i class="fa fa-border-all"></i><span>Tiles</span></a>
+      <a href="02products.html?category=Cement" class="cat-link"><i class="fa fa-cubes"></i><span>Cement &amp; Steel</span></a>
+      <a href="02products.html?category=Plumbing" class="cat-link"><i class="fa fa-faucet"></i><span>Plumbing</span></a>
+      <a href="02products.html?category=Electrical" class="cat-link"><i class="fa fa-bolt"></i><span>Electrical</span></a>
+      <a href="02products.html?category=Roofing" class="cat-link"><i class="fa fa-home"></i><span>Roofing</span></a>
+      <a href="02products.html?category=Welding" class="cat-link"><i class="fa fa-fire"></i><span>Welding</span></a>
+      <a href="02products.html?category=Safety" class="cat-link"><i class="fa fa-hard-hat"></i><span>Safety</span></a>
+      <a href="02products.html?category=Ceiling" class="cat-link"><i class="fa fa-layer-group"></i><span>Ceiling</span></a>
+      <a href="02products.html" class="cat-link"><i class="fa fa-th-large"></i><span>All Products</span></a>
+    </div>
+  </nav>
+</header>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb-bar">
+  <div class="breadcrumb-inner">
+    <a href="01index.html">Home</a>
+    <i class="fa fa-chevron-right"></i>
+    <span>My Wishlist</span>
+  </div>
+</div>
+
+<!-- WISHLIST CONTENT -->
+<div class="wl-page-wrap">
+
+  <div class="wl-header-row">
+    <div class="wl-title-block">
+      <h1><i class="fa fa-heart"></i> My Wishlist</h1>
+      <span class="wl-count-badge" id="wlCountBadge">0 items</span>
+    </div>
+    <div class="wl-header-actions">
+      <button class="wl-action-btn secondary" onclick="addAllToCart()">
+        <i class="fa fa-shopping-cart"></i> Add All to Cart
+      </button>
+      <button class="wl-action-btn danger" onclick="clearWishlist()">
+        <i class="fa fa-trash"></i> Clear All
+      </button>
+    </div>
+  </div>
+
+  <!-- SORT & FILTER -->
+  <div class="wl-toolbar">
+    <div class="wl-sort-wrap">
+      <i class="fa fa-sort-amount-down" style="color:#999"></i>
+      <select id="wlSort" onchange="renderWishlist()">
+        <option value="recent">Recently Added</option>
+        <option value="price-low">Price: Low to High</option>
+        <option value="price-high">Price: High to Low</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="wl-grid" id="wlGrid"></div>
+
+  <!-- EMPTY STATE -->
+  <div class="wl-empty" id="wlEmpty" style="display:none">
+    <div class="wl-empty-icon"><i class="fa fa-heart-broken"></i></div>
+    <h3>Your wishlist is empty</h3>
+    <p>Save items you love by tapping the heart icon on any product</p>
+    <a href="02products.html" class="wl-browse-btn"><i class="fa fa-store"></i> Browse Products</a>
+  </div>
+
+  <!-- YOU MAY ALSO LIKE -->
+  <div class="wl-suggest-section" id="wlSuggestSection" style="display:none">
+    <div class="section-header-row">
+      <h2 class="section-title">You May Also Like</h2>
+      <a href="02products.html" class="see-all">View All <i class="fa fa-chevron-right"></i></a>
+    </div>
+    <div class="product-grid" id="wlSuggestGrid"></div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="f-logo">MFS Hardware</span>
+      <p>Your trusted supplier for quality hardware, building materials, and construction tools in Muriru, Narumoru Town.</p>
+      <div class="socials">
+        <a href="#" class="soc-btn"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://wa.me/254716356483" class="soc-btn"><i class="fab fa-whatsapp"></i></a>
+        <a href="#" class="soc-btn"><i class="fab fa-instagram"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="01index.html">Home</a>
+      <a href="02products.html">All Products</a>
+      <a href="04cart.html">My Cart</a>
+      <a href="08account.html">My Account</a>
+      <a href="10track-order.html">Track Order</a>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+          <a href="02products.html?category=Tools">Tools</a>
+      <a href="02products.html?category=Paints">Paints</a>
+      <a href="02products.html?category=Tiles">Tiles</a>
+      <a href="02products.html?category=Cement">Cement &amp; Steel</a>
+      <a href="02products.html?category=Plumbing">Plumbing</a>
+      <a href="02products.html?category=Electrical">Electrical</a>
+      <a href="02products.html?category=Roofing">Roofing</a>
+      <a href="02products.html?category=Safety">Safety</a>
+      <a href="02products.html?category=Ceiling">Ceiling</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="f-contact"><i class="fa fa-map-marker-alt"></i><span>Muriru, Narumoru Town, Kenya</span></div>
+      <div class="f-contact"><i class="fa fa-phone"></i><span>+254 716 356 483</span></div>
+      <div class="f-contact"><i class="fa fa-clock"></i><span>Mon–Sat: 8:00am – 6:00pm</span></div>
+      <a href="https://wa.me/254716356483" class="f-wa-btn" target="_blank"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+     <span>© 2026 MFS Hardware Store. All rights reserved. &nbsp;|&nbsp; Developed by <a href="mailto:billyelcie7@gmail.com" style="color:#ff6600;font-weight:700;text-decoration:none;transition:opacity .2s" onmouseenter="this.style.opacity='.7'" onmouseleave="this.style.opacity='1'">Bildad Technologies</a></span>
+    <div class="pay-badges"><span>We accept:</span><span class="pay-b">MPesa</span><span class="pay-b">Cash</span></div>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+<script type="module" src="assets/02js/firebase.js"></script>
+<script src="assets/02js/core.js"></script>
+<script src="assets/02js/wishlist.js"></script>
+</body>
+</html>

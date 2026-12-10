@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="pageTitle">All Products — MFS Hardware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/01css/style.css">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div><i class="fa fa-map-marker-alt"></i>&nbsp;Delivering to:&nbsp;<span>Muriru, Narumoru</span></div>
+    <div>
+      <a href="tel:+254716356483"><i class="fa fa-phone"></i> +254 716 356 483</a>
+      <a href="08account.html"><i class="fa fa-user"></i> My Account</a>
+      <a href="10track-order.html"><i class="fa fa-list-alt"></i> Track Order</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN HEADER -->
+<header class="main-header">
+  <div class="header-main">
+    <a href="01index.html" class="logo-wrap">
+      <span class="logo-name">MFS Hardware</span>
+      <span class="logo-motto">Feel My Style</span>
+    </a>
+    <div class="search-bar">
+      <select id="searchCatSelect">
+        <option value="">All Categories</option>
+        <option value="Tools">Tools</option>
+        <option value="Paints">Paints</option>
+        <option value="Tiles">Tiles</option>
+        <option value="Cement">Cement &amp; Steel</option>
+        <option value="Plumbing">Plumbing</option>
+        <option value="Electrical">Electrical</option>
+        <option value="Roofing">Roofing</option>
+        <option value="Welding">Welding</option>
+        <option value="Safety">Safety</option>
+        <option value="Ceiling">Ceiling</option>
+      </select>
+      <input type="text" id="globalSearch" placeholder="Search tools, cement, paints..." onkeydown="if(event.key==='Enter') performSearch()">
+      <button onclick="performSearch()"><i class="fa fa-search"></i></button>
+    </div>
+    <div class="header-icons">
+      <a href="08account.html" class="icon-btn"><i class="fa fa-user-circle"></i><span>Account</span></a>
+      <a href="09wishlist.html" class="icon-btn"><i class="fa fa-heart"></i><span>Wishlist</span></a>
+      <a href="04cart.html" class="icon-btn cart-wrap">
+        <i class="fa fa-shopping-cart"></i><span>Cart</span>
+        <span class="cart-badge" id="cart-count">0</span>
+      </a>
+      <a href="https://wa.me/254716356483" target="_blank" class="wa-btn"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+    </div>
+  </div>
+  <nav class="cat-nav">
+    <div class="cat-nav-inner">
+      <a href="02products.html?category=Tools" class="cat-link"><i class="fa fa-tools"></i><span>Tools</span></a>
+      <a href="02products.html?category=Paints" class="cat-link"><i class="fa fa-paint-roller"></i><span>Paints</span></a>
+      <a href="02products.html?category=Tiles" class="cat-link"><i class="fa fa-border-all"></i><span>Tiles</span></a>
+      <a href="02products.html?category=Cement" class="cat-link"><i class="fa fa-cubes"></i><span>Cement &amp; Steel</span></a>
+      <a href="02products.html?category=Plumbing" class="cat-link"><i class="fa fa-faucet"></i><span>Plumbing</span></a>
+      <a href="02products.html?category=Electrical" class="cat-link"><i class="fa fa-bolt"></i><span>Electrical</span></a>
+      <a href="02products.html?category=Roofing" class="cat-link"><i class="fa fa-home"></i><span>Roofing</span></a>
+      <a href="02products.html?category=Welding" class="cat-link"><i class="fa fa-fire"></i><span>Welding</span></a>
+      <a href="02products.html?category=Safety" class="cat-link"><i class="fa fa-hard-hat"></i><span>Safety</span></a>
+      <a href="02products.html?category=Ceiling" class="cat-link"><i class="fa fa-layer-group"></i><span>Ceiling</span></a>
+      <a href="02products.html" class="cat-link"><i class="fa fa-th-large"></i><span>All Products</span></a>
+    </div>
+  </nav>
+</header>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb-bar">
+  <div class="breadcrumb-inner">
+    <a href="01index.html">Home</a>
+    <i class="fa fa-chevron-right"></i>
+    <span id="bcTitle">All Products</span>
+  </div>
+</div>
+
+<!-- ACTIVE FILTERS BAR -->
+<div class="pl-active-filters-bar" id="activeFiltersBar" style="display:none">
+  <div class="pl-active-filters-inner">
+    <span class="pl-af-label"><i class="fa fa-filter"></i> Active filters:</span>
+    <div class="pl-af-chips" id="afChips"></div>
+    <button class="pl-af-clear" onclick="PL.clearAllFilters()">
+      <i class="fa fa-times"></i> Clear all
+    </button>
+  </div>
+</div>
+
+<!-- SHOP WRAPPER -->
+<div class="pl-shop-wrap">
+
+  <!-- FILTER OVERLAY (mobile) -->
+  <div class="pl-filter-overlay" id="plFilterOverlay" onclick="PL.closeSidebar()"></div>
+
+  <!-- ===== LEFT SIDEBAR ===== -->
+  <aside class="pl-sidebar" id="plSidebar">
+
+    <div class="pl-sidebar-header">
+      <span><i class="fa fa-sliders-h"></i> Filters</span>
+      <button class="pl-sidebar-close" onclick="PL.closeSidebar()"><i class="fa fa-times"></i></button>
+    </div>
+
+    <!-- CATEGORY -->
+    <div class="pl-filter-group">
+      <div class="pl-filter-title" onclick="PL.toggleGroup(this)">
+        <span>Category</span><i class="fa fa-chevron-down"></i>
+      </div>
+      <div class="pl-filter-body" id="fgCategory">
+        <div class="pl-cat-list" id="plCatList">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- PRICE RANGE -->
+    <div class="pl-filter-group">
+      <div class="pl-filter-title" onclick="PL.toggleGroup(this)">
+        <span>Price Range</span><i class="fa fa-chevron-down"></i>
+      </div>
+      <div class="pl-filter-body" id="fgPrice">
+        <div class="pl-price-range">
+          <div class="pl-price-inputs">
+            <div class="pl-price-field">
+              <label>Min (KES)</label>
+              <input type="number" id="priceMin" placeholder="0" min="0" oninput="PL.applyFilters()">
+            </div>
+            <span class="pl-price-sep">—</span>
+            <div class="pl-price-field">
+              <label>Max (KES)</label>
+              <input type="number" id="priceMax" placeholder="Any" min="0" oninput="PL.applyFilters()">
+            </div>
+          </div>
+          <!-- Quick price shortcuts -->
+          <div class="pl-price-shortcuts">
+            <button onclick="PL.setPriceRange(0,500)">Under 500</button>
+            <button onclick="PL.setPriceRange(500,2000)">500–2K</button>
+            <button onclick="PL.setPriceRange(2000,10000)">2K–10K</button>
+            <button onclick="PL.setPriceRange(10000,0)">10K+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BRAND -->
+    <div class="pl-filter-group">
+      <div class="pl-filter-title" onclick="PL.toggleGroup(this)">
+        <span>Brand</span><i class="fa fa-chevron-down"></i>
+      </div>
+      <div class="pl-filter-body" id="fgBrand">
+        <div class="pl-brand-list" id="plBrandList">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- RATING -->
+    <div class="pl-filter-group">
+      <div class="pl-filter-title" onclick="PL.toggleGroup(this)">
+        <span>Rating</span><i class="fa fa-chevron-down"></i>
+      </div>
+      <div class="pl-filter-body" id="fgRating">
+        <div class="pl-rating-options">
+          <label class="pl-radio-label" onclick="PL.setRating(4)">
+            <input type="radio" name="ratingFilter" value="4">
+            <span class="pl-stars-sm">★★★★☆</span> 4 &amp; above
+          </label>
+          <label class="pl-radio-label" onclick="PL.setRating(3)">
+            <input type="radio" name="ratingFilter" value="3">
+            <span class="pl-stars-sm">★★★☆☆</span> 3 &amp; above
+          </label>
+          <label class="pl-radio-label" onclick="PL.setRating(0)">
+            <input type="radio" name="ratingFilter" value="0" checked>
+            <span style="color:#aaa;font-size:12px">Any rating</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVAILABILITY -->
+    <div class="pl-filter-group">
+      <div class="pl-filter-title" onclick="PL.toggleGroup(this)">
+        <span>Availability</span><i class="fa fa-chevron-down"></i>
+      </div>
+      <div class="pl-filter-body" id="fgAvail">
+        <label class="pl-check-label">
+          <input type="checkbox" id="fInStock" onchange="PL.applyFilters()">
+          <span>In Stock Only</span>
+        </label>
+        <label class="pl-check-label">
+          <input type="checkbox" id="fOnSale" onchange="PL.applyFilters()">
+          <span>On Sale / Discounted</span>
+        </label>
+        <label class="pl-check-label">
+          <input type="checkbox" id="fFlash" onchange="PL.applyFilters()">
+          <span><i class="fa fa-bolt" style="color:#FFB800"></i> Flash Sale</span>
+        </label>
+      </div>
+    </div>
+
+    <button class="pl-clear-btn" onclick="PL.clearAllFilters()">
+      <i class="fa fa-redo"></i> Clear All Filters
+    </button>
+
+  </aside>
+
+  <!-- ===== PRODUCTS AREA ===== -->
+  <div class="pl-main">
+
+    <!-- TOOLBAR -->
+    <div class="pl-toolbar">
+      <div class="pl-toolbar-left">
+        <button class="pl-filter-toggle" onclick="PL.openSidebar()">
+          <i class="fa fa-sliders-h"></i> Filter
+          <span class="pl-filter-count" id="plFilterCount" style="display:none">0</span>
+        </button>
+        <span class="pl-result-count" id="plResultCount">Loading...</span>
+      </div>
+      <div class="pl-toolbar-right">
+        <!-- SORT -->
+        <div class="pl-sort-wrap">
+          <i class="fa fa-sort-amount-down"></i>
+          <select id="plSort" onchange="PL.applyFilters()">
+            <option value="default">Sort: Newest</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+            <option value="rating">Top Rated</option>
+            <option value="discount">Biggest Discount</option>
+            <option value="name">Name A–Z</option>
+          </select>
+        </div>
+        <!-- VIEW TOGGLE -->
+        <div class="pl-view-toggle">
+          <button id="viewGrid" class="pl-view-btn active" onclick="PL.setView('grid')" title="Grid view">
+            <i class="fa fa-th"></i>
+          </button>
+          <button id="viewList" class="pl-view-btn" onclick="PL.setView('list')" title="List view">
+            <i class="fa fa-list"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCT GRID / LIST -->
+    <div class="product-grid" id="plGrid">
+      <!-- Skeleton loader shown on boot -->
+      <div class="pl-skeleton"></div>
+      <div class="pl-skeleton"></div>
+      <div class="pl-skeleton"></div>
+      <div class="pl-skeleton"></div>
+      <div class="pl-skeleton"></div>
+      <div class="pl-skeleton"></div>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div class="pl-empty" id="plEmpty" style="display:none">
+      <div class="pl-empty-icon"><i class="fa fa-box-open"></i></div>
+      <h3>No products found</h3>
+      <p id="plEmptyMsg">Try adjusting your filters or search query</p>
+      <button class="pl-empty-clear" onclick="PL.clearAllFilters()">
+        <i class="fa fa-redo"></i> Clear Filters
+      </button>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="pl-pagination" id="plPagination"></div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="f-logo">MFS Hardware</span>
+      <p>Your trusted supplier for quality hardware, building materials, and construction tools in Muriru, Narumoru Town, Kenya.</p>
+      <div class="socials">
+        <a href="#" class="soc-btn"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://wa.me/254716356483" class="soc-btn"><i class="fab fa-whatsapp"></i></a>
+        <a href="#" class="soc-btn"><i class="fab fa-instagram"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="01index.html">Home</a>
+      <a href="02products.html">All Products</a>
+      <a href="04cart.html">My Cart</a>
+      <a href="08account.html">My Account</a>
+      <a href="10track-order.html">Track Order</a>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <a href="02products.html?category=Tools">Tools</a>
+      <a href="02products.html?category=Paints">Paints</a>
+      <a href="02products.html?category=Tiles">Tiles</a>
+      <a href="02products.html?category=Cement">Cement &amp; Steel</a>
+      <a href="02products.html?category=Plumbing">Plumbing</a>
+      <a href="02products.html?category=Electrical">Electrical</a>
+      <a href="02products.html?category=Roofing">Roofing</a>
+      <a href="02products.html?category=Safety">Safety</a>
+      <a href="02products.html?category=Ceiling">Ceiling</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="f-contact"><i class="fa fa-map-marker-alt"></i><span>Muriru, Narumoru Town, Kenya</span></div>
+      <div class="f-contact"><i class="fa fa-phone"></i><span>+254 716 356 483</span></div>
+      <div class="f-contact"><i class="fa fa-clock"></i><span>Mon–Sat: 8:00am – 6:00pm</span></div>
+      <a href="https://wa.me/254716356483" class="f-wa-btn" target="_blank"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+     <span>© 2026 MFS Hardware Store. All rights reserved. &nbsp;|&nbsp; Developed by <a href="mailto:billyelcie7@gmail.com" style="color:#ff6600;font-weight:700;text-decoration:none;transition:opacity .2s" onmouseenter="this.style.opacity='.7'" onmouseleave="this.style.opacity='1'">Bildad Technologies</a></span>
+    <div class="pay-badges"><span>We accept:</span><span class="pay-b">MPesa</span><span class="pay-b">Cash</span></div>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+<script type="module" src="assets/02js/firebase.js"></script>
+<script src="assets/02js/core.js"></script>
+<script src="assets/02js/products-listing.js"></script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — MFS Hardware Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/01css/style.css">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="top-bar-left">
+      <i class="fa fa-lock" style="color:#2e7d32"></i>&nbsp;<span style="color:#2e7d32">Secure Checkout</span>
+    </div>
+    <div>
+      <a href="#"><i class="fa fa-phone"></i> +254 716 356 483</a>
+      <a href="04cart.html"><i class="fa fa-arrow-left"></i> Back to Cart</a>
+    </div>
+  </div>
+</div>
+
+<!-- SIMPLE CHECKOUT HEADER -->
+<header class="checkout-header">
+  <div class="checkout-header-inner">
+    <a href="01index.html" class="logo-wrap">
+      <span class="logo-name">MFS Hardware</span>
+      <span class="logo-motto">Feel My Style</span>
+    </a>
+    <div class="checkout-header-trust">
+      <span><i class="fa fa-lock"></i> SSL Secure</span>
+      <span><i class="fa fa-certificate"></i> Genuine Products</span>
+      <span><i class="fa fa-mobile-alt"></i> MPesa Accepted</span>
+    </div>
+  </div>
+</header>
+
+<!-- CHECKOUT STEPS -->
+<div class="checkout-steps-bar">
+  <div class="steps-inner">
+    <div class="chk-step active" id="step-ind-1">
+      <div class="chk-step-num"><i class="fa fa-user"></i></div>
+      <span>Details</span>
+    </div>
+    <div class="chk-step-line"></div>
+    <div class="chk-step" id="step-ind-2">
+      <div class="chk-step-num">2</div>
+      <span>Payment</span>
+    </div>
+    <div class="chk-step-line"></div>
+    <div class="chk-step" id="step-ind-3">
+      <div class="chk-step-num">3</div>
+      <span>Review</span>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT LAYOUT -->
+<div class="checkout-page">
+
+  <!-- LEFT: STEPS -->
+  <div class="checkout-left">
+
+    <!-- ===== STEP 1: DELIVERY DETAILS ===== -->
+    <div class="checkout-card active" id="step-1">
+      <div class="checkout-card-title">
+        <span class="step-badge">1</span> Delivery Details
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name <span class="req">*</span></label>
+          <input type="text" id="customer-name" class="form-input" placeholder="e.g. John Kamau">
+          <span class="form-error" id="err-name"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number <span class="req">*</span></label>
+          <input type="tel" id="customer-phone" class="form-input" placeholder="07XXXXXXXX" maxlength="10">
+          <span class="form-hint">Must start with 07 or 01 — 10 digits</span>
+          <span class="form-error" id="err-phone"></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Delivery Area <span class="req">*</span></label>
+        <input type="text" id="customer-location" class="form-input" placeholder="e.g. Muriru, Narumoru">
+        <span class="form-error" id="err-location"></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Order Notes <span class="form-optional">(optional)</span></label>
+        <textarea id="order-notes" class="form-input form-textarea" rows="3" placeholder="Any special instructions for your order..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Delivery Option <span class="req">*</span></label>
+        <div class="delivery-opts" id="deliveryOpts">
+          <label class="delivery-opt-card">
+            <input type="radio" name="chk-delivery" value="0" data-label="Store Pickup" checked onchange="updateCheckoutSummary()">
+            <div class="delivery-opt-body">
+              <div class="delivery-opt-icon"><i class="fa fa-store"></i></div>
+              <div class="delivery-opt-info">
+                <span class="delivery-opt-name">Store Pickup</span>
+                <span class="delivery-opt-desc">Collect from Muriru store</span>
+              </div>
+              <span class="delivery-opt-price free">FREE</span>
+            </div>
+          </label>
+          <label class="delivery-opt-card">
+            <input type="radio" name="chk-delivery" value="200" data-label="Local Delivery" onchange="updateCheckoutSummary()">
+            <div class="delivery-opt-body">
+              <div class="delivery-opt-icon"><i class="fa fa-motorcycle"></i></div>
+              <div class="delivery-opt-info">
+                <span class="delivery-opt-name">Local Delivery</span>
+                <span class="delivery-opt-desc">Muriru &amp; nearby areas</span>
+              </div>
+              <span class="delivery-opt-price">KES 200</span>
+            </div>
+          </label>
+          <label class="delivery-opt-card">
+            <input type="radio" name="chk-delivery" value="500" data-label="County Delivery" onchange="updateCheckoutSummary()">
+            <div class="delivery-opt-body">
+              <div class="delivery-opt-icon"><i class="fa fa-truck"></i></div>
+              <div class="delivery-opt-info">
+                <span class="delivery-opt-name">County Delivery</span>
+                <span class="delivery-opt-desc">Narumoru Town wide</span>
+              </div>
+              <span class="delivery-opt-price">KES 500</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <button class="step-next-btn" onclick="goToStep(2)">
+        Continue to Payment <i class="fa fa-arrow-right"></i>
+      </button>
+    </div>
+
+    <!-- ===== STEP 2: PAYMENT ===== -->
+    <div class="checkout-card" id="step-2" style="display:none">
+      <div class="checkout-card-title">
+        <span class="step-badge">2</span> Payment Method
+      </div>
+
+      <!-- MPESA OPTION -->
+      <div class="payment-method-card active" id="pm-mpesa" onclick="selectPayment('mpesa')">
+        <div class="pm-header">
+          <input type="radio" name="payment" value="mpesa" checked>
+          <div class="pm-icon mpesa-icon"><i class="fa fa-mobile-alt"></i></div>
+          <div class="pm-info">
+            <span class="pm-name">MPesa</span>
+            <span class="pm-desc">Pay via MPesa — instant &amp; secure</span>
+          </div>
+          <span class="pm-badge popular">Most Popular</span>
+        </div>
+        <div class="pm-body" id="mpesa-body">
+          <div class="mpesa-steps">
+            <div class="mpesa-step"><span>1</span> Enter your MPesa number below</div>
+            <div class="mpesa-step"><span>2</span> You'll get a payment prompt on your phone</div>
+            <div class="mpesa-step"><span>3</span> Enter your MPesa PIN to confirm</div>
+          </div>
+          <div class="form-group" style="margin-top:14px">
+            <label class="form-label">MPesa Number <span class="req">*</span></label>
+            <input type="tel" id="mpesa-phone" class="form-input" placeholder="07XXXXXXXX" maxlength="10">
+            <span class="form-error" id="err-mpesa"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASH ON DELIVERY -->
+      <div class="payment-method-card" id="pm-cash" onclick="selectPayment('cash')">
+        <div class="pm-header">
+          <input type="radio" name="payment" value="cash">
+          <div class="pm-icon cash-icon"><i class="fa fa-money-bill-wave"></i></div>
+          <div class="pm-info">
+            <span class="pm-name">Cash on Delivery / Pickup</span>
+            <span class="pm-desc">Pay when you receive your order</span>
+          </div>
+        </div>
+        <div class="pm-body" id="cash-body" style="display:none">
+          <div class="cash-note">
+            <i class="fa fa-info-circle"></i>
+            Please have the exact amount ready. Our delivery agent will collect payment.
+          </div>
+        </div>
+      </div>
+
+      <!-- WHATSAPP ORDER -->
+      <div class="payment-method-card" id="pm-whatsapp" onclick="selectPayment('whatsapp')">
+        <div class="pm-header">
+          <input type="radio" name="payment" value="whatsapp">
+          <div class="pm-icon wa-icon"><i class="fab fa-whatsapp"></i></div>
+          <div class="pm-info">
+            <span class="pm-name">Order via WhatsApp</span>
+            <span class="pm-desc">Send order directly on WhatsApp</span>
+          </div>
+        </div>
+        <div class="pm-body" id="whatsapp-body" style="display:none">
+          <div class="cash-note">
+            <i class="fab fa-whatsapp" style="color:#25D366"></i>
+            Your order details will be sent to our WhatsApp for confirmation and payment arrangement.
+          </div>
+        </div>
+      </div>
+
+      <div class="step-nav-row">
+        <button class="step-back-btn" onclick="goToStep(1)">
+          <i class="fa fa-arrow-left"></i> Back
+        </button>
+        <button class="step-next-btn" onclick="goToStep(3)">
+          Review Order <i class="fa fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== STEP 3: REVIEW & CONFIRM ===== -->
+    <div class="checkout-card" id="step-3" style="display:none">
+      <div class="checkout-card-title">
+        <span class="step-badge">3</span> Review &amp; Confirm
+      </div>
+
+      <!-- CUSTOMER DETAILS REVIEW -->
+      <div class="review-section">
+        <div class="review-section-header">
+          <span><i class="fa fa-user"></i> Delivery Details</span>
+          <button class="review-edit-btn" onclick="goToStep(1)"><i class="fa fa-pen"></i> Edit</button>
+        </div>
+        <div id="review-delivery-details"></div>
+      </div>
+
+      <!-- PAYMENT METHOD REVIEW -->
+      <div class="review-section">
+        <div class="review-section-header">
+          <span><i class="fa fa-credit-card"></i> Payment</span>
+          <button class="review-edit-btn" onclick="goToStep(2)"><i class="fa fa-pen"></i> Edit</button>
+        </div>
+        <div id="review-payment-details"></div>
+      </div>
+
+      <!-- ORDER ITEMS REVIEW -->
+      <div class="review-section">
+        <div class="review-section-header">
+          <span><i class="fa fa-box"></i> Order Items</span>
+          <a href="04cart.html" class="review-edit-btn"><i class="fa fa-pen"></i> Edit</a>
+        </div>
+        <div id="review-items"></div>
+      </div>
+
+      <div class="step-nav-row">
+        <button class="step-back-btn" onclick="goToStep(2)">
+          <i class="fa fa-arrow-left"></i> Back
+        </button>
+        <button class="place-order-btn" onclick="placeOrder()">
+          <i class="fa fa-check-circle"></i> Place Order
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== ORDER SUCCESS ===== -->
+    <div class="checkout-card" id="step-success" style="display:none">
+      <div class="order-success">
+        <div class="success-icon"><i class="fa fa-check-circle"></i></div>
+        <h2>Order Placed Successfully!</h2>
+        <p>Thank you for shopping with MFS Hardware Store.</p>
+        <div class="success-order-num">Order #<span id="successOrderNum"></span></div>
+        <div class="success-details" id="successDetails"></div>
+        <div class="success-actions">
+          <a href="https://wa.me/254716356483" class="success-wa-btn" id="successWaLink" target="_blank">
+            <i class="fab fa-whatsapp"></i> Confirm on WhatsApp
+          </a>
+          <a href="01index.html" class="success-continue-btn">
+            <i class="fa fa-store"></i> Continue Shopping
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: ORDER SUMMARY -->
+  <div class="checkout-right">
+    <div class="chk-summary-card">
+      <div class="summary-card-title"><i class="fa fa-receipt"></i> Order Summary</div>
+
+      <div id="chk-items-list"></div>
+
+      <div class="chk-summary-divider"></div>
+
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span>KES <span id="chk-subtotal">0</span></span>
+      </div>
+      <div class="summary-row">
+        <span>Delivery</span>
+        <span id="chk-delivery-text">FREE</span>
+      </div>
+      <div class="chk-summary-divider"></div>
+      <div class="summary-row summary-total-row">
+        <span>Total</span>
+        <span class="summary-total-amount">KES <span id="chk-total">0</span></span>
+      </div>
+
+      <div class="chk-trust-row">
+        <div class="cart-trust-item"><i class="fa fa-lock"></i><span>SSL Secure</span></div>
+        <div class="cart-trust-item"><i class="fa fa-certificate"></i><span>Genuine</span></div>
+        <div class="cart-trust-item"><i class="fa fa-undo"></i><span>Returns</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+<script type="module" src="assets/02js/firebase.js"></script>
+<script src="assets/02js/core.js"></script>
+<script src="assets/02js/checkout.js"></script>
+
+  <div style="text-align:center;padding:16px;font-size:12px;color:#999;border-top:1px solid #eee;margin-top:20px">
+    © 2026 MFS Hardware Store. All rights reserved. &nbsp;|&nbsp;
+    Developed by <a href="mailto:billyelcie7@gmail.com" style="color:#ff6600;font-weight:700;text-decoration:none">Bildad Technologies</a>
+  </div>
+</body>
+</html>

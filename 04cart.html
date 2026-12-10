@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cart — MFS Hardware Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/01css/style.css">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="top-bar-left">
+      <i class="fa fa-map-marker-alt"></i>&nbsp;Delivering to:&nbsp;<span>Muriru, Narumoru</span>
+    </div>
+    <div>
+      <a href="tel:+254716356483"><i class="fa fa-phone"></i> +254 716 356 483</a>
+      <a href="08account.html"><i class="fa fa-user"></i> Sign In</a>
+      <a href="10track-order.html"><i class="fa fa-list-alt"></i> Track Order</a>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="main-header">
+  <div class="header-main">
+    <a href="01index.html" class="logo-wrap">
+      <span class="logo-name">MFS Hardware</span>
+      <span class="logo-motto">Feel My Style</span>
+    </a>
+    <div class="search-bar">
+      <select>
+        <option>All Categories</option>
+        <option>Tools</option>
+        <option>Paints</option>
+        <option>Tiles</option>
+        <option>Cement &amp; Steel</option>
+        <option>Plumbing</option>
+        <option>Electrical</option>
+        <option>Roofing</option>
+        <option>Welding</option>
+        <option>Safety</option>
+        <option>Ceiling</option>
+      </select>
+      <input type="text" id="globalSearch" placeholder="Search tools, cement, paints..." onkeydown="if(event.key==='Enter') performSearch()">
+      <button onclick="performSearch()"><i class="fa fa-search"></i></button>
+    </div>
+    <div class="header-icons">
+      <a href="08account.html" class="icon-btn"><i class="fa fa-user-circle"></i><span>Account</span></a>
+      <a href="09wishlist.html" class="icon-btn"><i class="fa fa-heart"></i><span>Wishlist</span></a>
+      <a href="04cart.html" class="icon-btn cart-wrap">
+        <i class="fa fa-shopping-cart"></i><span>Cart</span>
+        <span class="cart-badge" id="cart-count">0</span>
+      </a>
+      <a href="https://wa.me/254716356483" target="_blank" class="wa-btn">
+        <i class="fab fa-whatsapp"></i> WhatsApp
+      </a>
+    </div>
+  </div>
+  <nav class="cat-nav">
+    <div class="cat-nav-inner">
+            <a href="02products.html?category=Tools" class="cat-link"><i class="fa fa-tools"></i><span>Tools</span></a>
+      <a href="02products.html?category=Paints" class="cat-link"><i class="fa fa-paint-roller"></i><span>Paints</span></a>
+      <a href="02products.html?category=Tiles" class="cat-link"><i class="fa fa-border-all"></i><span>Tiles</span></a>
+      <a href="02products.html?category=Cement" class="cat-link"><i class="fa fa-cubes"></i><span>Cement &amp; Steel</span></a>
+      <a href="02products.html?category=Plumbing" class="cat-link"><i class="fa fa-faucet"></i><span>Plumbing</span></a>
+      <a href="02products.html?category=Electrical" class="cat-link"><i class="fa fa-bolt"></i><span>Electrical</span></a>
+      <a href="02products.html?category=Roofing" class="cat-link"><i class="fa fa-home"></i><span>Roofing</span></a>
+      <a href="02products.html?category=Welding" class="cat-link"><i class="fa fa-fire"></i><span>Welding</span></a>
+      <a href="02products.html?category=Safety" class="cat-link"><i class="fa fa-hard-hat"></i><span>Safety</span></a>
+      <a href="02products.html?category=Ceiling" class="cat-link"><i class="fa fa-layer-group"></i><span>Ceiling</span></a>
+      <a href="02products.html" class="cat-link"><i class="fa fa-th-large"></i><span>All Products</span></a>
+    </div>
+  </nav>
+</header>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb-bar">
+  <div class="breadcrumb-inner">
+    <a href="01index.html"><i class="fa fa-home"></i> Home</a>
+    <span class="bc-sep"><i class="fa fa-chevron-right"></i></span>
+    <span>My Cart</span>
+  </div>
+</div>
+
+<!-- CHECKOUT STEPS -->
+<div class="checkout-steps-bar">
+  <div class="steps-inner">
+    <div class="chk-step active">
+      <div class="chk-step-num"><i class="fa fa-shopping-cart"></i></div>
+      <span>Cart</span>
+    </div>
+    <div class="chk-step-line"></div>
+    <div class="chk-step">
+      <div class="chk-step-num">2</div>
+      <span>Delivery &amp; Payment</span>
+    </div>
+    <div class="chk-step-line"></div>
+    <div class="chk-step">
+      <div class="chk-step-num">3</div>
+      <span>Confirmation</span>
+    </div>
+  </div>
+</div>
+
+<!-- CART LAYOUT -->
+<div class="cart-page">
+
+  <!-- LEFT: CART ITEMS -->
+  <div class="cart-left">
+
+    <div class="cart-left-header">
+      <h2><i class="fa fa-shopping-cart"></i> Shopping Cart (<span id="cartItemCount">0</span> items)</h2>
+      <a href="02products.html" class="continue-link"><i class="fa fa-arrow-left"></i> Continue Shopping</a>
+    </div>
+
+    <!-- CART ITEMS LIST -->
+    <div id="cartItemsList">
+      <!-- JS renders here -->
+    </div>
+
+  </div>
+
+  <!-- RIGHT: ORDER SUMMARY -->
+  <div class="cart-right">
+
+    <!-- DELIVERY OPTIONS -->
+    <div class="cart-summary-card">
+      <div class="summary-card-title"><i class="fa fa-truck"></i> Delivery Option</div>
+      <label class="delivery-option-row">
+        <input type="radio" name="delivery" value="0" checked onchange="updateSummary()">
+        <div class="delivery-option-info">
+          <span class="delivery-option-name">Store Pickup</span>
+          <span class="delivery-option-desc">Pick up from Muriru store</span>
+        </div>
+        <span class="delivery-option-price free">FREE</span>
+      </label>
+      <label class="delivery-option-row">
+        <input type="radio" name="delivery" value="200" onchange="updateSummary()">
+        <div class="delivery-option-info">
+          <span class="delivery-option-name">Local Delivery</span>
+          <span class="delivery-option-desc">Muriru &amp; nearby areas</span>
+        </div>
+        <span class="delivery-option-price">KES 200</span>
+      </label>
+      <label class="delivery-option-row">
+        <input type="radio" name="delivery" value="500" onchange="updateSummary()">
+        <div class="delivery-option-info">
+          <span class="delivery-option-name">County Delivery</span>
+          <span class="delivery-option-desc">Narumoru Town wide</span>
+        </div>
+        <span class="delivery-option-price">KES 500</span>
+      </label>
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div class="cart-summary-card">
+      <div class="summary-card-title"><i class="fa fa-receipt"></i> Order Summary</div>
+
+      <div class="summary-row">
+        <span>Subtotal (<span id="summaryItemCount">0</span> items)</span>
+        <span>KES <span id="summarySubtotal">0</span></span>
+      </div>
+      <div class="summary-row">
+        <span>Delivery</span>
+        <span id="summaryDeliveryText">FREE</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-row summary-total-row">
+        <span>Total</span>
+        <span class="summary-total-amount">KES <span id="summaryTotal">0</span></span>
+      </div>
+
+      <button class="checkout-proceed-btn" onclick="proceedToCheckout()">
+        Proceed to Checkout <i class="fa fa-arrow-right"></i>
+      </button>
+
+      <a href="https://wa.me/254716356483" class="cart-wa-btn" target="_blank">
+        <i class="fab fa-whatsapp"></i> Order via WhatsApp
+      </a>
+
+      <!-- TRUST BADGES -->
+      <div class="cart-trust-row">
+        <div class="cart-trust-item"><i class="fa fa-lock"></i> Secure</div>
+        <div class="cart-trust-item"><i class="fa fa-certificate"></i> Genuine</div>
+        <div class="cart-trust-item"><i class="fa fa-mobile-alt"></i> MPesa</div>
+        <div class="cart-trust-item"><i class="fa fa-undo"></i> Returns</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="f-logo">MFS Hardware</span>
+      <p>Your trusted supplier for quality hardware, building materials, and construction tools in Muriru, Narumoru Town.</p>
+      <div class="socials">
+        <a href="#" class="soc-btn"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="soc-btn"><i class="fab fa-twitter"></i></a>
+        <a href="https://wa.me/254716356483" class="soc-btn"><i class="fab fa-whatsapp"></i></a>
+        <a href="#" class="soc-btn"><i class="fab fa-instagram"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="01index.html">Home</a>
+      <a href="02products.html">All Products</a>
+      <a href="04cart.html">My Cart</a>
+      <a href="05checkout.html">Checkout</a>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+            <a href="02products.html?category=Tools">Tools</a>
+      <a href="02products.html?category=Paints">Paints</a>
+      <a href="02products.html?category=Tiles">Tiles</a>
+      <a href="02products.html?category=Cement">Cement &amp; Steel</a>
+      <a href="02products.html?category=Plumbing">Plumbing</a>
+      <a href="02products.html?category=Electrical">Electrical</a>
+      <a href="02products.html?category=Roofing">Roofing</a>
+      <a href="02products.html?category=Safety">Safety</a>
+      <a href="02products.html?category=Ceiling">Ceiling</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="f-contact"><i class="fa fa-map-marker-alt"></i><span>Muriru, Narumoru Town</span></div>
+      <div class="f-contact"><i class="fa fa-phone"></i><span>+254 716 356 483</span></div>
+      <div class="f-contact"><i class="fa fa-clock"></i><span>Mon–Sat: 7am – 7pm</span></div>
+      <a href="https://wa.me/254716356483" class="f-wa-btn" target="_blank"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+     <span>© 2026 MFS Hardware Store. All rights reserved. &nbsp;|&nbsp; Developed by <a href="mailto:billyelcie7@gmail.com" style="color:#ff6600;font-weight:700;text-decoration:none;transition:opacity .2s" onmouseenter="this.style.opacity='.7'" onmouseleave="this.style.opacity='1'">Bildad Technologies</a></span>
+    <div class="pay-badges"><span>We accept:</span><span class="pay-b">MPesa</span><span class="pay-b">Cash</span></div>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+<script type="module" src="assets/02js/firebase.js"></script>
+<script src="assets/02js/core.js"></script>
+<script src="assets/02js/cart.js"></script>
+</body>
+</html>

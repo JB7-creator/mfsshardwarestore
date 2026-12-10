@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account — MFS Hardware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/01css/style.css">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div><i class="fa fa-map-marker-alt"></i>&nbsp;Delivering to:&nbsp;<span>Muriru, Narumoru</span></div>
+    <div>
+      <a href="tel:+254716356483"><i class="fa fa-phone"></i> +254 716 356 483</a>
+      <a href="08account.html"><i class="fa fa-user"></i> My Account</a>
+      <a href="10track-order.html"><i class="fa fa-list-alt"></i> Track Order</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN HEADER -->
+<header class="main-header">
+  <div class="header-main">
+    <a href="01index.html" class="logo-wrap">
+      <span class="logo-name">MFS Hardware</span>
+      <span class="logo-motto">Feel My Style</span>
+    </a>
+    <div class="search-bar">
+      <select>
+        <option>All Categories</option>
+        <option>Tools</option>
+        <option>Paints</option>
+        <option>Tiles</option>
+        <option>Cement &amp; Steel</option>
+        <option>Plumbing</option>
+        <option>Electrical</option>
+        <option>Roofing</option>
+        <option>Welding</option>
+        <option>Safety</option>
+        <option>Ceiling</option>
+      </select>
+      <input type="text" id="globalSearch" placeholder="Search tools, cement, paints..." onkeydown="if(event.key==='Enter') performSearch()">
+      <button onclick="performSearch()"><i class="fa fa-search"></i></button>
+    </div>
+    <div class="header-icons">
+      <a href="08account.html" class="icon-btn active-icon"><i class="fa fa-user-circle"></i><span>Account</span></a>
+      <a href="09wishlist.html" class="icon-btn"><i class="fa fa-heart"></i><span>Wishlist</span></a>
+      <a href="04cart.html" class="icon-btn cart-wrap">
+        <i class="fa fa-shopping-cart"></i><span>Cart</span>
+        <span class="cart-badge" id="cart-count">0</span>
+      </a>
+      <a href="https://wa.me/254716356483" target="_blank" class="wa-btn"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+    </div>
+  </div>
+  <nav class="cat-nav">
+    <div class="cat-nav-inner">
+            <a href="02products.html?category=Tools" class="cat-link"><i class="fa fa-tools"></i><span>Tools</span></a>
+      <a href="02products.html?category=Paints" class="cat-link"><i class="fa fa-paint-roller"></i><span>Paints</span></a>
+      <a href="02products.html?category=Tiles" class="cat-link"><i class="fa fa-border-all"></i><span>Tiles</span></a>
+      <a href="02products.html?category=Cement" class="cat-link"><i class="fa fa-cubes"></i><span>Cement &amp; Steel</span></a>
+      <a href="02products.html?category=Plumbing" class="cat-link"><i class="fa fa-faucet"></i><span>Plumbing</span></a>
+      <a href="02products.html?category=Electrical" class="cat-link"><i class="fa fa-bolt"></i><span>Electrical</span></a>
+      <a href="02products.html?category=Roofing" class="cat-link"><i class="fa fa-home"></i><span>Roofing</span></a>
+      <a href="02products.html?category=Welding" class="cat-link"><i class="fa fa-fire"></i><span>Welding</span></a>
+      <a href="02products.html?category=Safety" class="cat-link"><i class="fa fa-hard-hat"></i><span>Safety</span></a>
+      <a href="02products.html?category=Ceiling" class="cat-link"><i class="fa fa-layer-group"></i><span>Ceiling</span></a>
+      <a href="02products.html" class="cat-link"><i class="fa fa-th-large"></i><span>All Products</span></a>
+    </div>
+  </nav>
+</header>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb-bar">
+  <div class="breadcrumb-inner">
+    <a href="01index.html">Home</a>
+    <i class="fa fa-chevron-right"></i>
+    <span>My Account</span>
+  </div>
+</div>
+
+<!-- ===== SIGN IN / SIGN UP PANEL (shown when logged out) ===== -->
+<div class="acc-auth-wrap" id="authWrap">
+  <div class="acc-auth-card">
+
+    <!-- TABS -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('signin')" id="tab-signin">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('signup')" id="tab-signup">Create Account</button>
+    </div>
+
+    <!-- SIGN IN FORM -->
+    <div id="form-signin">
+      <div class="auth-welcome">
+        <div class="auth-icon"><i class="fa fa-user-circle"></i></div>
+        <h2>Welcome Back</h2>
+        <p>Sign in to view your orders, wishlist and saved details</p>
+      </div>
+      <div class="auth-field">
+        <label><i class="fa fa-phone"></i> Phone Number</label>
+        <input type="tel" id="si-phone" placeholder="07XXXXXXXX" maxlength="10">
+        <span class="auth-err" id="si-phone-err"></span>
+      </div>
+      <div class="auth-field">
+        <label><i class="fa fa-lock"></i> PIN</label>
+        <div class="auth-pass-wrap">
+          <input type="password" id="si-pin" placeholder="4-digit PIN" maxlength="4">
+          <button type="button" onclick="togglePin('si-pin','si-pin-icon')"><i class="fa fa-eye" id="si-pin-icon"></i></button>
+        </div>
+        <span class="auth-err" id="si-pin-err"></span>
+      </div>
+      <button class="auth-submit-btn" onclick="signIn()"><i class="fa fa-sign-in-alt"></i> Sign In</button>
+      <p class="auth-switch-text">No account? <a href="#" onclick="switchAuthTab('signup')">Create one free</a></p>
+    </div>
+
+    <!-- SIGN UP FORM -->
+    <div id="form-signup" style="display:none">
+      <div class="auth-welcome">
+        <div class="auth-icon"><i class="fa fa-user-plus"></i></div>
+        <h2>Create Account</h2>
+        <p>Save your details, track orders and manage your wishlist</p>
+      </div>
+      <div class="auth-field">
+        <label><i class="fa fa-user"></i> Full Name</label>
+        <input type="text" id="su-name" placeholder="e.g. John Kamau">
+        <span class="auth-err" id="su-name-err"></span>
+      </div>
+      <div class="auth-field">
+        <label><i class="fa fa-phone"></i> Phone Number</label>
+        <input type="tel" id="su-phone" placeholder="07XXXXXXXX" maxlength="10">
+        <span class="auth-err" id="su-phone-err"></span>
+      </div>
+      <div class="auth-field">
+        <label><i class="fa fa-map-marker-alt"></i> Delivery Area</label>
+        <input type="text" id="su-location" placeholder="e.g. Muriru, Narumoru">
+      </div>
+      <div class="auth-field">
+        <label><i class="fa fa-lock"></i> Create PIN (4 digits)</label>
+        <div class="auth-pass-wrap">
+          <input type="password" id="su-pin" placeholder="4-digit PIN" maxlength="4">
+          <button type="button" onclick="togglePin('su-pin','su-pin-icon')"><i class="fa fa-eye" id="su-pin-icon"></i></button>
+        </div>
+        <span class="auth-err" id="su-pin-err"></span>
+      </div>
+      <button class="auth-submit-btn" onclick="signUp()"><i class="fa fa-user-plus"></i> Create Account</button>
+      <p class="auth-switch-text">Already have an account? <a href="#" onclick="switchAuthTab('signin')">Sign in</a></p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== ACCOUNT DASHBOARD (shown when logged in) ===== -->
+<div class="acc-dashboard-wrap" id="dashWrap" style="display:none">
+  <div class="acc-page-inner">
+
+    <!-- LEFT: PROFILE SIDEBAR -->
+    <aside class="acc-sidebar">
+      <div class="acc-profile-card">
+        <div class="acc-avatar" id="accAvatar">JK</div>
+        <div class="acc-profile-name" id="accName">John Kamau</div>
+        <div class="acc-profile-phone" id="accPhone">0712 345 678</div>
+        <div class="acc-profile-location"><i class="fa fa-map-marker-alt"></i> <span id="accLocation">Muriru, Narumoru</span></div>
+      </div>
+      <nav class="acc-side-nav">
+        <a href="#" class="acc-nav-link active" onclick="showSection('orders', this)">
+          <i class="fa fa-shopping-bag"></i> My Orders
+          <span class="acc-nav-badge" id="ordersNavBadge">0</span>
+        </a>
+        <a href="#" class="acc-nav-link" onclick="showSection('profile', this)">
+          <i class="fa fa-user-edit"></i> Edit Profile
+        </a>
+        <a href="09wishlist.html" class="acc-nav-link">
+          <i class="fa fa-heart"></i> My Wishlist
+          <span class="acc-nav-badge acc-nav-badge-red" id="wishlistNavBadge">0</span>
+        </a>
+        <a href="10track-order.html" class="acc-nav-link">
+          <i class="fa fa-search-location"></i> Track Order
+        </a>
+        <a href="#" class="acc-nav-link acc-nav-logout" onclick="signOut()">
+          <i class="fa fa-sign-out-alt"></i> Sign Out
+        </a>
+      </nav>
+    </aside>
+
+    <!-- RIGHT: CONTENT AREA -->
+    <div class="acc-content">
+
+      <!-- MY ORDERS SECTION -->
+      <div class="acc-section active" id="section-orders">
+        <div class="acc-section-header">
+          <h2><i class="fa fa-shopping-bag"></i> My Orders</h2>
+          <a href="10track-order.html" class="acc-track-link"><i class="fa fa-search-location"></i> Track an Order</a>
+        </div>
+
+        <!-- ORDER FILTER TABS -->
+        <div class="order-filter-tabs">
+          <button class="order-tab active" onclick="filterOrders('all', this)">All Orders</button>
+          <button class="order-tab" onclick="filterOrders('Pending', this)">Pending</button>
+          <button class="order-tab" onclick="filterOrders('Processing', this)">Processing</button>
+          <button class="order-tab" onclick="filterOrders('Delivered', this)">Delivered</button>
+          <button class="order-tab" onclick="filterOrders('Cancelled', this)">Cancelled</button>
+        </div>
+
+        <div id="ordersList"></div>
+      </div>
+
+      <!-- EDIT PROFILE SECTION -->
+      <div class="acc-section" id="section-profile" style="display:none">
+        <div class="acc-section-header">
+          <h2><i class="fa fa-user-edit"></i> Edit Profile</h2>
+        </div>
+        <div class="acc-form-card">
+          <div class="acc-form-grid">
+            <div class="acc-form-group">
+              <label>Full Name</label>
+              <input type="text" id="edit-name" class="acc-input">
+            </div>
+            <div class="acc-form-group">
+              <label>Phone Number</label>
+              <input type="tel" id="edit-phone" class="acc-input" readonly>
+              <small style="color:#999;font-size:11px">Phone number cannot be changed</small>
+            </div>
+            <div class="acc-form-group">
+              <label>Delivery Area</label>
+              <input type="text" id="edit-location" class="acc-input">
+            </div>
+            <div class="acc-form-group">
+              <label>Change PIN (leave blank to keep current)</label>
+              <input type="password" id="edit-pin" class="acc-input" placeholder="New 4-digit PIN" maxlength="4">
+            </div>
+          </div>
+          <button class="acc-save-btn" onclick="saveProfile()"><i class="fa fa-save"></i> Save Changes</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="f-logo">MFS Hardware</span>
+      <p>Your trusted supplier for quality hardware, building materials, and construction tools in Muriru, Narumoru Town.</p>
+      <div class="socials">
+        <a href="#" class="soc-btn"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://wa.me/254716356483" class="soc-btn"><i class="fab fa-whatsapp"></i></a>
+        <a href="#" class="soc-btn"><i class="fab fa-instagram"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="01index.html">Home</a>
+      <a href="02products.html">All Products</a>
+      <a href="04cart.html">My Cart</a>
+      <a href="08account.html">My Account</a>
+      <a href="10track-order.html">Track Order</a>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+            <a href="02products.html?category=Tools">Tools</a>
+      <a href="02products.html?category=Paints">Paints</a>
+      <a href="02products.html?category=Tiles">Tiles</a>
+      <a href="02products.html?category=Cement">Cement &amp; Steel</a>
+      <a href="02products.html?category=Plumbing">Plumbing</a>
+      <a href="02products.html?category=Electrical">Electrical</a>
+      <a href="02products.html?category=Roofing">Roofing</a>
+      <a href="02products.html?category=Safety">Safety</a>
+      <a href="02products.html?category=Ceiling">Ceiling</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="f-contact"><i class="fa fa-map-marker-alt"></i><span>Muriru, Narumoru Town, Kenya</span></div>
+      <div class="f-contact"><i class="fa fa-phone"></i><span>+254 716 356 483</span></div>
+      <div class="f-contact"><i class="fa fa-clock"></i><span>Mon–Sat: 8:00am – 6:00pm</span></div>
+      <a href="https://wa.me/254716356483" class="f-wa-btn" target="_blank"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+     <span>© 2026 MFS Hardware Store. All rights reserved. &nbsp;|&nbsp; Developed by <a href="mailto:billyelcie7@gmail.com" style="color:#ff6600;font-weight:700;text-decoration:none;transition:opacity .2s" onmouseenter="this.style.opacity='.7'" onmouseleave="this.style.opacity='1'">Bildad Technologies</a></span>
+    <div class="pay-badges"><span>We accept:</span><span class="pay-b">MPesa</span><span class="pay-b">Cash</span></div>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+<script type="module" src="assets/02js/firebase.js"></script>
+<script src="assets/02js/core.js"></script>
+<script src="assets/02js/account.js"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MFS Admin — Orders</title>
+  <link rel="stylesheet" href="assets/01css/admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- SIDEBAR OVERLAY (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ── SIDEBAR ────────────────────────────────────────────── -->
+<aside class="admin-sidebar" id="adminSidebar">
+
+  <div class="sidebar-logo">
+    <div class="logo-icon">🔧</div>
+    <div>
+      <div class="logo-text">MFS Hardware</div>
+      <div class="logo-sub">Admin Panel</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="06admin.html" class="active"><i class="fa fa-chart-bar"></i> Dashboard</a>
+    <a href="07admin-product-list.html"><i class="fa fa-box"></i> Products</a>
+    <a href="12admin-banners.html"><i class="fa fa-image"></i> Banners</a>
+
+    <div class="nav-label">Store</div>
+    <a href="01index.html" target="_blank"><i class="fa fa-store"></i> View Store</a>
+    <a href="11paint-studio.html" target="_blank"><i class="fa fa-paint-roller"></i> Paint Studio</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-user-pill">
+      <div class="admin-avatar">A</div>
+      <div class="admin-user-info">
+        <div class="admin-user-name" id="adminEmailDisplay">Admin</div>
+        <div class="admin-user-role">Administrator</div>
+      </div>
+      <button class="btn-logout" onclick="adminLogout()" title="Sign out">
+        <i class="fa fa-sign-out-alt"></i>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN ───────────────────────────────────────────────── -->
+<main class="admin-main">
+
+  <!-- TOP BAR -->
+  <div class="admin-topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="hamburger" onclick="openSidebar()"><i class="fa fa-bars"></i></button>
+      <div class="topbar-left">
+        <h1>Orders Dashboard</h1>
+        <p id="topbarDate">Loading…</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-badge"><i class="fa fa-circle" style="font-size:8px;color:#22c55e"></i> Live</div>
+      <button class="btn btn-secondary btn-sm" onclick="exportOrders()">
+        <i class="fa fa-download"></i> Export CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="admin-content">
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon orange"><i class="fa fa-shopping-bag"></i></div>
+        <div class="stat-info">
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-value" id="total-orders">—</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fa fa-coins"></i></div>
+        <div class="stat-info">
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-value" id="total-revenue">—</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fa fa-calendar-day"></i></div>
+        <div class="stat-info">
+          <div class="stat-label">Revenue Today</div>
+          <div class="stat-value" id="today-revenue">—</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber"><i class="fa fa-clock"></i></div>
+        <div class="stat-info">
+          <div class="stat-label">Pending Orders</div>
+          <div class="stat-value" id="pending-orders">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="charts-row">
+      <!-- Revenue Chart -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="admin-card-title"><i class="fa fa-chart-line"></i> Revenue — Last 7 Days</div>
+        </div>
+        <div class="admin-card-body">
+          <canvas id="revenueChart" height="120"></canvas>
+        </div>
+      </div>
+
+      <!-- Top Products -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div class="admin-card-title"><i class="fa fa-fire"></i> Top Sellers</div>
+        </div>
+        <div class="admin-card-body" style="padding-top:8px">
+          <ul id="top-products"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS TABLE -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <div class="admin-card-title"><i class="fa fa-list"></i> All Orders</div>
+        <div class="filters-row">
+          <input type="text" id="search-orders" placeholder="🔍  Search name or phone…">
+          <select id="status-filter">
+            <option value="All">All Status</option>
+            <option value="Pending">Pending</option>
+            <option value="Processing">Processing</option>
+            <option value="Completed">Completed</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <select id="dateFilter">
+            <option value="all">All Time</option>
+            <option value="today">Today</option>
+            <option value="7days">Last 7 Days</option>
+            <option value="30days">Last 30 Days</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Phone</th>
+              <th>Delivery</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-orders">
+            <tr><td colspan="7" style="text-align:center;padding:30px;color:#aaa">
+              <i class="fa fa-spinner fa-spin" style="font-size:20px;margin-bottom:8px;display:block"></i>
+              Loading orders from Firebase…
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- CUSTOMERS TABLE -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <div class="admin-card-title"><i class="fa fa-users"></i> Customer Database</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Total Orders</th>
+              <th>Total Spent</th>
+            </tr>
+          </thead>
+          <tbody id="customer-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DANGER ZONE -->
+    <div class="admin-card" style="border-color:#fee2e2">
+      <div class="admin-card-header" style="background:#fef2f2">
+        <div class="admin-card-title" style="color:#b91c1c"><i class="fa fa-triangle-exclamation"></i> Danger Zone</div>
+      </div>
+      <div class="admin-card-body" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+        <div>
+          <div style="font-weight:600;font-size:14px;color:#b91c1c">Delete All Orders</div>
+          <div style="font-size:12px;color:#888;margin-top:2px">This permanently removes all orders from Firebase. Cannot be undone.</div>
+        </div>
+        <button id="clear-orders-btn" class="btn btn-danger btn-sm">
+          <i class="fa fa-trash"></i> Clear All Orders
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /admin-content -->
+</main>
+
+<!-- ORDER DETAIL MODAL -->
+<div class="modal" id="orderModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fa fa-receipt" style="color:var(--brand);margin-right:8px"></i>Order Details</h3>
+      <button class="modal-close" onclick="closeModal()"><i class="fa fa-times"></i></button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module" src="assets/02js/admin.js"></script>
+<script>
+  // Date in topbar
+  document.getElementById("topbarDate").textContent =
+    new Date().toLocaleDateString("en-KE", { weekday:"long", year:"numeric", month:"long", day:"numeric" });
+
+  // Mobile sidebar
+  function openSidebar() {
+    document.getElementById("adminSidebar").classList.add("open");
+    document.getElementById("sidebarOverlay").classList.add("open");
+  }
+  function closeSidebar() {
+    document.getElementById("adminSidebar").classList.remove("open");
+    document.getElementById("sidebarOverlay").classList.remove("open");
+  }
+
+  // Close modal on backdrop click
+  document.getElementById("orderModal").addEventListener("click", function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+<script src="assets/02js/admin-ai-assist.js" defer></script>
+</body>
+</html>
